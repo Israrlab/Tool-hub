@@ -1967,49 +1967,112 @@
     ur:"<p>ڈیجیٹل مواد شیئر کرنا آج کے کریئیٹرز کے لیے روزمرہ کا کام ہے، لیکن براہ راست لنک دینا ہمیشہ محفوظ نہیں ہوتا۔ بوٹس، اسپام کرالرز اور عام وزٹرز بغیر کمیونٹی جوائن کیے براہ راست وسائل کھول لیتے ہیں۔ اصرار ٹول زون ویریفیکیشن گیٹ وے اس مسئلے کا مفت، براؤزر پر مبنی حل ہے۔ اس گائیڈ میں آپ سیکھیں گے کہ ٹول کیسے کام کرتا ہے، ہر فیچر کا عملی استعمال کیا ہے، اور ہائی کنورژن گیٹ وے کیسے ڈیزائن کریں۔</p>\n<p>یہ ٹول کلائنٹ سائیڈ HTML تیار کرتا ہے — کوئی سرور، لاگ اِن یا API کلید نہیں چاہیے۔ تیار کردہ کوڈ بلاگر، ورڈپریس کسٹم HTML، گٹ ہب پیجز یا کسی بھی سٹیٹک ہوسٹ پر چسپاں کر کے فوراً لائیو ہو جاتا ہے۔ نیچے ہر اہم سیکشن کو منظم طریقے سے کور کیا گیا ہے تاکہ نیا صارف بھی قدم بہ قدم سمجھ سکے۔</p>\n\n<h3>1. ویریفیکیشن گیٹ وے کیا ہے؟</h3>\n<hr />\n<p>ویریفیکیشن گیٹ وے ایک درمیانی صفحہ ہے جو وزٹر اور حتمی منزل کے درمیان آتا ہے۔ صارف پہلے سوشل مراحل، ٹائمر، اختیاری پاس ورڈ اور ریاضی کیپچا مکمل کرتا ہے، اس کے بعد ہی کلید یا ری ڈائریکٹ URL کھلتی ہے۔ اس سے انگیجمنٹ بڑھتی ہے اور خودکار غلط استعمال کم ہوتا ہے۔</p>\n<p>تھلڈ پارٹی شارٹنرز اکثر اشتہارات، سست ری ڈائریکٹس اور اعتماد کے مسائل لاتے ہیں۔ اپنا گیٹ وے آپ کو مکمل کنٹرول دیتا ہے: مراحل، ٹائمر، پاس ورڈ، کیپچا اور انلاک قسم — سب آپ فیصلہ کرتے ہیں۔ نتیجہ ایک صاف، موبائل دوستانہ HTML صفحہ ہوتا ہے جو آپ کے برانڈ کے مطابق دکھتا ہے۔</p>\n<ul>\n<li><strong>آڈینس نمو:</strong> یوٹیوب واچ/سبسکرائب، ٹیلیگرام جوائن، انسٹاگرام فالو جیسے مراحل حقیقی صارفین کو آپ کے چینلز سے جوڑتے ہیں۔ ہر کامیاب انلاک ایک ممکنہ طویل مدتی فالوور بن سکتا ہے، اس لیے مراحل واضح اور حقیقت پسندانہ رکھیں تاکہ تکمیل کی شرح اونچی رہے۔</li>\n<li><strong>بوٹ اور اسپام تحفظ:</strong> کاؤنٹ ڈاؤن ٹائمر اور آخری ریاضی کیپچا خودکار اسکرپٹس کو روکنے میں مدد کرتے ہیں۔ صرف وہ انسانی وزٹرز جو ہدایات پر عمل کرتے ہیں، انہی تک حتمی وسیلہ پہنچتا ہے۔</li>\n<li><strong>پرائیویسی فرسٹ:</strong> لنکس، پاس ورڈز اور کلیدیں آپ کے براؤزر کے اندر ہی پروسیس ہوتی ہیں۔ کوئی بیرونی ڈیٹا بیس میں آپ کا ڈیٹا نہیں جاتا۔</li>\n<li><strong>لچکدار انلاک اقسام:</strong> آپ حتمی آؤٹ پٹ میں سیکرٹ کی دکھا سکتے ہیں یا براہ راست ری ڈائریکٹ URL سیٹ کر سکتے ہیں۔ کورس کیز، ڈاؤن لوڈ لنکس، پرائیویٹ گروپ انواٹس — سب ایک ہی ورک فلو سے محفوظ ہو سکتے ہیں۔</li>\n</ul>\n<blockquote><strong>فوری مشورہ:</strong> گیٹ وے تب سب سے مؤثر ہوتا ہے جب مراحل ۱–۳ تک محدود ہوں، ٹائمر ۱۰–۳۰ سیکنڈ حقیقت پسندانہ ہو، اور حتمی منزل واضح طور پر بتا دے کہ انلاک کے بعد صارف کو کیا ملے گا۔</blockquote>\n\n<h3>2. اپنا پہلا گیٹ وے کیسے بنائیں</h3>\n<hr />\n<p>جنریٹر پینل بائیں طرف کنٹرولز اور دائیں طرف لائیو کوڈ/پری ویو دیتا ہے۔ پہلے پلیٹ فارم منتخب کر کے Add Link دبائیں، پھر ہر کارڈ میں درست HTTPS URL ڈالیں۔ کم از کم ایک سوشل URL کے بغیر جنریٹ نہیں ہوگا — یہ جان بوجھ کر سیفٹی چیک ہے۔</p>\n<p>اس کے بعد ویریفیکیشن ٹائمر منتخب کریں، ریاضی کیپچا اور پاس ورڈ ٹوگل آن/آف کریں، اور فائنل ڈیسٹینیشن میں Key یا URL موڈ منتخب کر کے ویلیو بھریں۔ Generate بٹن تبھی کاؤنٹر شروع کرے گا جب URL اور Key/URL دونوں بھری ہوں۔</p>\n<ul>\n<li><strong>سوشل لنکس صحیح شامل کریں:</strong> ہر پلیٹ فارم کارڈ میں صرف کام کرنے والے پبلک URL ڈالیں۔</li>\n<li><strong>ٹائمر اور سیکیورٹی توازن:</strong> معیاری ۱۰ سیکنڈ زیادہ تر کیسز کے لیے کافی ہے۔ لمبا ٹائمر تب رکھیں جب ویڈیو واچ یا تفصیلی ہدایت ہو۔</li>\n<li><strong>Key بمقابلہ URL انلاک:</strong> Key موڈ میں سیکرٹ ٹیکسٹ انلاک ہوتا ہے۔ URL موڈ میں کامیاب ویریفیکیشن کے بعد ری ڈائریکٹ ٹارگٹ کھلتا ہے۔</li>\n</ul>\n\n<h3>3. ٹائمر، پاس ورڈ اور ریاضی کیپچا</h3>\n<hr />\n<p>ٹائمر، پاس ورڈ اور کیپچا گیٹ وے کی سیکیورٹی پرت بناتے ہیں۔ ٹائمر مختصر انتظار لاگو کرتا ہے تاکہ صارف ہدایات پڑھے۔ پاس ورڈ بند گروپس کے لیے مشترکہ خفیہ لفظ شامل کرتا ہے۔ ریاضی کیپچا ایک سادہ انسانی تصدیق ہے جو بنیادی بوٹس کو روکتی ہے۔</p>\n<p>انہیں اپنی آڈینس کے مطابق استعمال کریں۔ پبلک گروتھ فنل کے لیے ٹائمر + کیپچا عام طور پر کافی ہے۔ پرائیویٹ VIP مواد کے لیے پاس ورڈ بھی آن رکھیں۔</p>\n\n<h3>4. ہسٹری والٹ، ریکوری اور بیک اپ</h3>\n<hr />\n<p>ہر کامیاب جنریشن اسی ڈیوائس پر ہسٹری والٹ میں محفوظ ہوتی ہے۔ آپ سرچ، کوڈ کاپی، شیئر URL کاپی، نئے ٹیب میں کھولنے یا انٹری حذف کر سکتے ہیں۔ ریکوری اور JSON بیک اپ براؤزر اسٹوریج صاف ہونے پر کام بحال کرنے میں مدد کرتے ہیں۔</p>\n<p>شیئر لنکس لوکل/سیشن اسٹوریج پر منحصر ہیں، اس لیے ایک ہی براؤزر پر بہترین کام کرتے ہیں۔ دوسرے ڈیوائس کے لیے HTML ڈاؤن لوڈ کریں یا تیار کردہ صفحہ خود ہوسٹ کریں۔</p>\n\n<h3>5. تھیمز اور ڈارک موڈ</h3>\n<hr />\n<p>ٹول میں ۳۰ اپر تھیمز اور ڈارک موڈ ٹوگل ہے۔ تھیم پسند localStorage میں محفوظ رہتی ہے۔ ڈارک موڈ رنگ تھیم سے آزادانہ طور پر سوئچ کیا جا سکتا ہے۔</p>\n\n<h3>6. ہائی کنورژن کے بہترین طریقے</h3>\n<hr />\n<p>مراحل مختصر، لیبلز واضح اور انلاک انعام واضح رکھیں۔ شائع کرنے سے پہلے پری ویو میں پورا فلو ٹیسٹ کریں۔ بہت زیادہ سوشل مراحل یا بہت لمبا ٹائمر دونوں تکمیل کم کرتے ہیں۔</p>\n<ul>\n<li><strong>زیادہ سے زیادہ ۱–۳ سوشل مراحل:</strong> زیادہ مراحل بھاری لگتے ہیں اور صارف چھوڑ دیتے ہیں۔</li>\n<li><strong>واضح انعام:</strong> انلاک کے بعد کیا ملے گا واضح بتائیں۔</li>\n<li><strong>ہر بار پری ویو:</strong> شیئر کرنے سے پہلے ٹوٹے URL اور غلط پاس ورڈ سیٹنگ پکڑیں۔</li>\n</ul>\n\n<h3>7. اکثر پوچھے گئے سوالات</h3>\n<hr />\n<p><strong>کیا ٹول بالکل مفت ہے؟</strong><br />ہاں۔ رجسٹریشن، لاگ اِن یا ادائیگی کے بغیر لامحدود گیٹ وے جنریٹ کر سکتے ہیں۔</p>\n<p><strong>کیا میرا ڈیٹا سرور پر جاتا ہے؟</strong><br />نہیں۔ جنریشن اور ہسٹری آپ کے ڈیوائس کے براؤزر اسٹوریج میں رہتی ہے۔</p>\n<p><strong>بلاگر اور ورڈپریس دونوں؟</strong><br />ہاں۔ آؤٹ پٹ معیاری HTML/CSS/JS ہے۔</p>\n<p><strong>غلط پاس ورڈ یا کیپچا پر کیا ہوتا ہے؟</strong><br />گیٹ وے حتمی Key/URL تب تک نہیں کھولتا جب تک درست ویلیوز نہ دی جائیں۔</p>\n\n<h3>8. حتمی نتیجہ</h3>\n<hr />\n<p><strong>اصرار ٹول زون ویریفیکیشن گیٹ وے</strong> بلاگرز، یوٹیوبرز، ٹیلیگرام ایڈمنز اور ڈیجیٹل کریئیٹرز کے لیے عملی، مفت اور پرائیویسی دوستانہ حل ہے۔ سوشل ویریفیکیشن مراحل، ٹائمر، پاس ورڈ، ریاضی کیپچا، Key/URL انلاک، ہسٹری والٹ، ریکوری، بیک اپ اور ۳۰ تھیمز — یہ سب مل کر ایک مکمل ورک فلو بناتے ہیں۔</p>\n<p>اب جنریٹر میں درست سوشل URL اور ڈیسٹینیشن Key/URL بھر کر اپنا گیٹ وے بنائیں، پری ویو سے ٹیسٹ کریں، Related Tools سے ایکو سسٹم ایکسپلور کریں۔ باقاعدہ بیک اپ رکھنا نہ بھولیں۔ نئے مفت ٹولز اور اپڈیٹس کے لیے <a href=\"https://www.technoisrar.in\" target=\"_blank\" rel=\"noopener noreferrer\">www.technoisrar.in</a> اور اصرار ٹول زون سے جڑے رہیں۔ اصرار ٹول زون © 2024-2026۔</p><p>مزید مفت ویب ٹولز کے لیے <a href=\"https://isrartoolzone.blogspot.com/\" target=\"_blank\" rel=\"noopener noreferrer\">اصرار ٹول زون</a> وزٹ کریں، ہمارے <a href=\"https://isrartoolzone.blogspot.com/p/about-us-israr-tool-zone.html\" target=\"_blank\" rel=\"noopener noreferrer\">ہمارے بارے میں</a>، <a href=\"https://isrartoolzone.blogspot.com/p/privacy-policy-israr-tool-zone.html\" target=\"_blank\" rel=\"noopener noreferrer\">پرائیویسی پالیسی</a>، <a href=\"https://isrartoolzone.blogspot.com/p/terms-and-conditions-israr-tool-zone.html\" target=\"_blank\" rel=\"noopener noreferrer\">شرائط و ضوابط</a> اور <a href=\"https://isrartoolzone.blogspot.com/p/contact-us-israr-tool-zone.html\" target=\"_blank\" rel=\"noopener noreferrer\">رابطہ کریں</a> صفحات دیکھیں، یا <a href=\"https://www.technoisrar.in/search/label/Tools\" target=\"_blank\" rel=\"noopener noreferrer\">ٹیکنو اصرار ٹولز</a> اور <a href=\"https://www.technoisrar.in/search/label/Blogger\" target=\"_blank\" rel=\"noopener noreferrer\">ٹیکنو اصرار بلاگر گائیڈز</a> ملاحظہ کریں۔</p>"
   };
   BODIES.hi_roman = BODIES.roman;
-  function getBody(id){ return BODIES[id] || BODIES.en; }
-  function getTitle(id){ return TITLES[id] || TITLES.en; }
+  function getBody(id){ return BODIES[id] || BODIES.en || BODIES.roman || ""; }
+  function getTitle(id){ return TITLES[id] || TITLES.en || TITLES.roman || ""; }
   function applyLang(id){
-    var body=document.getElementById("vgArticleBody"), title=document.getElementById("vgArticleTitle"), btn=document.getElementById("vgLangBtn");
-    if(!body) return;
-    body.innerHTML = getBody(id);
+    if(!id) id = "roman";
+    var body = document.getElementById("vgArticleBody");
+    var title = document.getElementById("vgArticleTitle");
+    var btn = document.getElementById("vgLangBtn");
+    if(!body) return false;
+    var html = getBody(id);
+    if(!html) html = getBody("en") || getBody("roman");
+    body.innerHTML = html;
     if(title) title.textContent = getTitle(id);
-    var lang = LANGS.find(function(l){ return l.id===id; });
+    var lang = null;
+    for(var i=0;i<LANGS.length;i++){ if(LANGS[i].id===id){ lang=LANGS[i]; break; } }
     if(btn && lang) btn.textContent = lang.name;
     try { localStorage.setItem("vg_article_lang", id); } catch(e){}
-    document.querySelectorAll(".vg-lang-item").forEach(function(el){
-      el.classList.toggle("active", el.getAttribute("data-id")===id);
-    });
+    var items = document.querySelectorAll(".vg-lang-item");
+    for(var j=0;j<items.length;j++){
+      var el = items[j];
+      if(el.getAttribute("data-id")===id) el.classList.add("active");
+      else el.classList.remove("active");
+    }
+    return true;
   }
+  window.vgApplyArticleLang = applyLang;
   function closeList(){
-    var list=document.getElementById("vgLangList"), btn=document.getElementById("vgLangBtn");
+    var list = document.getElementById("vgLangList");
+    var btn = document.getElementById("vgLangBtn");
     if(list) list.classList.remove("open");
     if(btn){ btn.classList.remove("open"); btn.setAttribute("aria-expanded","false"); }
   }
+  var _vgLangInited = false;
   function init(){
-    var list=document.getElementById("vgLangList"), btn=document.getElementById("vgLangBtn"), dd=document.getElementById("vgLangDd");
-    if(!list || !btn) return;
+    var list = document.getElementById("vgLangList");
+    var btn = document.getElementById("vgLangBtn");
+    var dd = document.getElementById("vgLangDd");
+    if(!list || !btn) return false;
+    if(_vgLangInited) return true;
+    _vgLangInited = true;
+
     list.innerHTML = "";
-    LANGS.forEach(function(l){
-      var item=document.createElement("button");
-      item.type="button"; item.className="vg-lang-item"; item.setAttribute("data-id", l.id); item.textContent=l.name;
-      item.addEventListener("click", function(e){ e.preventDefault(); e.stopPropagation(); applyLang(l.id); closeList(); });
-      list.appendChild(item);
-    });
-    btn.addEventListener("click", function(e){
-      e.preventDefault(); e.stopPropagation();
+    for(var i=0;i<LANGS.length;i++){
+      (function(l){
+        var item = document.createElement("button");
+        item.type = "button";
+        item.className = "vg-lang-item";
+        item.setAttribute("data-id", l.id);
+        item.textContent = l.name;
+        item.addEventListener("click", function(e){
+          e.preventDefault();
+          e.stopPropagation();
+          applyLang(l.id);
+          closeList();
+        });
+        // touch support
+        item.addEventListener("touchend", function(e){
+          e.preventDefault();
+          e.stopPropagation();
+          applyLang(l.id);
+          closeList();
+        }, {passive:false});
+        list.appendChild(item);
+      })(LANGS[i]);
+    }
+
+    // Toggle dropdown
+    function toggleDd(e){
+      if(e){ e.preventDefault(); e.stopPropagation(); }
       var open = list.classList.toggle("open");
       btn.classList.toggle("open", open);
       btn.setAttribute("aria-expanded", open ? "true" : "false");
+    }
+    btn.addEventListener("click", toggleDd);
+    btn.addEventListener("touchend", function(e){ toggleDd(e); }, {passive:false});
+
+    // Close on outside click
+    document.addEventListener("click", function(e){
+      if(dd && !dd.contains(e.target)) closeList();
     });
-    document.addEventListener("click", function(e){ if(dd && !dd.contains(e.target)) closeList(); });
-    var saved="roman";
+    document.addEventListener("touchstart", function(e){
+      if(dd && !dd.contains(e.target)) closeList();
+    }, {passive:true});
+
+    var saved = "roman";
     try { saved = localStorage.getItem("vg_article_lang") || "roman"; } catch(e){}
-    if(!LANGS.some(function(l){ return l.id===saved; })) saved="roman";
+    var found = false;
+    for(var k=0;k<LANGS.length;k++){ if(LANGS[k].id===saved){ found=true; break; } }
+    if(!found) saved = "roman";
     applyLang(saved);
+    return true;
   }
-  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", init);
-  else init();
+
+  function tryInit(attempt){
+    if(init()) return;
+    if(attempt < 20) setTimeout(function(){ tryInit(attempt+1); }, 150);
+  }
+
+  if(document.readyState === "loading"){
+    document.addEventListener("DOMContentLoaded", function(){ tryInit(0); });
+  } else {
+    tryInit(0);
+  }
+  // Extra safety after full load (Card.js / Index.js may delay)
+  window.addEventListener("load", function(){ tryInit(0); });
+  setTimeout(function(){ tryInit(0); }, 800);
+  setTimeout(function(){ tryInit(0); }, 2000);
 })();
 
 /* ===== Inline Script Block 8 ===== */
