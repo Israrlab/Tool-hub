@@ -1,4 +1,4 @@
-<script>
+
 /* 1. THREE-LINE DRAWER MENU */
 (function() {
   var menuToggle = document.getElementById("vg-menu-toggle");
@@ -1710,5 +1710,3 @@
     bindSubViews();
   }
 })();
-
-</script>
