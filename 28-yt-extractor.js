@@ -239,32 +239,107 @@
     return escapeHtml(text).replace(new RegExp("(" + escQ + ")", "ig"), "<mark>$1</mark>");
   }
 
-  function sharePageLinkNative(item) {
+  /* Force direct image download (blob) – works even when cross-origin blocks download attribute */
+  function forceDownloadImage(imgUrl, fileName) {
+    var fname = fileName || ("yt_thumb_" + Date.now() + ".jpg");
+    if (!/\.jpe?g$/i.test(fname)) fname += ".jpg";
+    showToast("Downloading...");
+    fetch(imgUrl, { mode: "cors", cache: "no-store" })
+      .then(function(res) {
+        if (!res.ok) throw new Error("fetch failed");
+        return res.blob();
+      })
+      .then(function(blob) {
+        var objUrl = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = objUrl;
+        a.download = fname;
+        a.style.display = "none";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function() { URL.revokeObjectURL(objUrl); }, 2000);
+        showToast("Downloaded ✓");
+      })
+      .catch(function() {
+        /* Fallback: open image – user can long-press / save */
+        var a = document.createElement("a");
+        a.href = imgUrl;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.download = fname;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        showToast("Opened image – long press to save");
+      });
+  }
+
+  function getToolPageUrl() {
     var rawUrl = "";
     try {
       rawUrl = (window.top && window.top.location && window.top.location.href) ? window.top.location.href : window.location.href;
     } catch (e) {
       rawUrl = window.location.href || "";
     }
-    var pageUrl = (/^https?:\/\//i.test(rawUrl))
-      ? rawUrl
-      : "https://isrartoolzone.blogspot.com/p/youtube-thumbnail-downloader-download.html";
-    var detailText = (item && item.text) ? (String(item.text).trim() + "\n\n" + pageUrl) : pageUrl;
-    if (navigator.share) {
-      navigator.share({
-        title: "Israr Tool Zone YouTube Thumbnail Downloader PRO",
-        text: detailText,
-        url: pageUrl
-      }).catch(function(err) {
-        if (err && err.name === "AbortError") return;
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(detailText).catch(function() {});
-          showToast("Info & link copied ✓");
-        }
-      });
-    } else if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(detailText).catch(function() {});
-      showToast("Info & link copied ✓");
+    if (/^https?:\/\//i.test(rawUrl) && rawUrl.indexOf("about:blank") === -1) return rawUrl;
+    return "https://isrartoolzone.blogspot.com/p/youtube-thumbnail-downloader-download.html";
+  }
+
+  function sharePageLinkNative(item) {
+    var pageUrl = getToolPageUrl();
+    var videoUrl = (item && item.url) ? String(item.url).trim() : "";
+    var title = (item && item.text) ? String(item.text).trim() : "YouTube Thumbnail";
+    var thumbUrl = (item && item.videoId)
+      ? ("https://i.ytimg.com/vi/" + item.videoId + "/maxresdefault.jpg")
+      : "";
+
+    var shareText = title;
+    if (videoUrl) shareText += "\n\nVideo: " + videoUrl;
+    shareText += "\n\nDownload HD Thumbnail free:\n" + pageUrl;
+
+    function doTextShare() {
+      if (navigator.share) {
+        navigator.share({
+          title: "Israr Tool Zone YouTube Thumbnail Downloader PRO",
+          text: shareText,
+          url: pageUrl
+        }).catch(function(err) {
+          if (err && err.name === "AbortError") return;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(shareText).catch(function() {});
+            showToast("Info & link copied ✓");
+          }
+        });
+      } else if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(shareText).catch(function() {});
+        showToast("Info & link copied ✓");
+      }
+    }
+
+    /* Try share with thumbnail image file (Web Share API Level 2) */
+    if (thumbUrl && navigator.share && navigator.canShare) {
+      fetch(thumbUrl, { mode: "cors", cache: "no-store" })
+        .then(function(r) { return r.ok ? r.blob() : Promise.reject(); })
+        .then(function(blob) {
+          var file = new File([blob], "yt_thumbnail.jpg", { type: blob.type || "image/jpeg" });
+          var data = {
+            title: "Israr Tool Zone YouTube Thumbnail Downloader PRO",
+            text: shareText,
+            url: pageUrl,
+            files: [file]
+          };
+          if (navigator.canShare(data)) {
+            return navigator.share(data);
+          }
+          throw new Error("cannot share files");
+        })
+        .catch(function(err) {
+          if (err && err.name === "AbortError") return;
+          doTextShare();
+        });
+    } else {
+      doTextShare();
     }
   }
 
@@ -313,11 +388,14 @@
       div.querySelector("[data-download]").addEventListener("click", function(e) {
         e.stopPropagation();
         if (item.videoId) {
-          window.open("https://i.ytimg.com/vi/" + item.videoId + "/maxresdefault.jpg", "_blank");
+          var hdUrl = "https://i.ytimg.com/vi/" + item.videoId + "/maxresdefault.jpg";
+          forceDownloadImage(hdUrl, "yt_thumb_" + item.videoId + "_maxres.jpg");
         } else if (item.url) {
           window.open(item.url, "_blank");
+          showToast("Opened link");
+        } else {
+          showToast("No thumbnail available");
         }
-        showToast("Opened HD Thumbnail");
       });
       div.querySelector("[data-share]").addEventListener("click", function(e) {
         e.stopPropagation();
@@ -535,15 +613,7 @@
               '<button type="button" class="yt-dl-btn"><i class="fas fa-download"></i> Download</button>' +
             "</div>";
           card.querySelector(".yt-dl-btn").addEventListener("click", function() {
-            var a = document.createElement("a");
-            a.href = imgUrl;
-            a.target = "_blank";
-            a.rel = "noopener noreferrer";
-            a.download = "yt_thumb_" + vid + "_" + q.code + ".jpg";
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-            showToast("Opening " + q.label);
+            forceDownloadImage(imgUrl, "yt_thumb_" + vid + "_" + q.code + ".jpg");
           });
           resultsGrid.appendChild(card);
         });
@@ -1037,6 +1107,15 @@
 
   var exThumbImg = document.getElementById("extractor-thumb-img");
   var exDlThumbBtn = document.getElementById("ex-dl-thumb-btn");
+  if (exDlThumbBtn) {
+    exDlThumbBtn.addEventListener("click", function(e) {
+      e.preventDefault();
+      var u = exDlThumbBtn.getAttribute("data-thumb-url") || "";
+      var v = exDlThumbBtn.getAttribute("data-thumb-vid") || "hd";
+      if (u) forceDownloadImage(u, "yt_thumb_" + v + "_maxres.jpg");
+      else showToast("No thumbnail yet");
+    });
+  }
 
   function displayExtractedData(vid, titleStr, descText, tagsArr) {
     var thumbUrl = vid ? ("https://i.ytimg.com/vi/" + vid + "/maxresdefault.jpg") : "";
@@ -1049,8 +1128,8 @@
       };
     }
     if (exDlThumbBtn && vid) {
-      exDlThumbBtn.href = thumbUrl;
-      exDlThumbBtn.setAttribute("download", "yt_thumb_" + vid + "_hd.jpg");
+      exDlThumbBtn.setAttribute("data-thumb-url", thumbUrl);
+      exDlThumbBtn.setAttribute("data-thumb-vid", vid);
     }
     if (exTitle) exTitle.textContent = titleStr;
     if (exDesc) exDesc.textContent = descText;
@@ -1265,8 +1344,13 @@
         '<img src="' + thumb + '" alt="' + escapeHtml(it.title || label) + '" loading="lazy" onerror="this.onerror=null;this.src=\'' + fallbackThumb + '\';" />' +
         '<div class="yt-thumb-body">' +
           '<div class="yt-thumb-quality">' + escapeHtml(it.title || label) + "</div>" +
-          '<a class="yt-dl-btn" href="' + thumb + '" target="_blank" rel="noopener noreferrer"><i class="fas fa-download"></i> Download HD</a>' +
+          '<button type="button" class="yt-dl-btn"><i class="fas fa-download"></i> Download HD</button>' +
         "</div>";
+      (function(downloadUrl, downloadVid) {
+        card.querySelector(".yt-dl-btn").addEventListener("click", function() {
+          forceDownloadImage(downloadUrl, "yt_thumb_" + (downloadVid || "hd") + "_maxres.jpg");
+        });
+      })(thumb, vid);
       searchGrid.appendChild(card);
     });
     if (count > 0) {
