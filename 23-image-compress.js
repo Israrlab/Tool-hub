@@ -494,21 +494,34 @@ window.deleteHistoryItem = function(id){
 
 function getSiteShareUrl() {
   var candidates = [];
+  try {
+    var can = document.querySelector('link[rel="canonical"]');
+    if (can && can.href) candidates.push(can.href);
+  } catch (e) {}
+  try {
+    var og = document.querySelector('meta[property="og:url"]');
+    if (og && og.content) candidates.push(og.content);
+  } catch (e) {}
   try { if (window.top && window.top.location && window.top.location.href) candidates.push(window.top.location.href); } catch (e) {}
   try { if (window.parent && window.parent.location && window.parent.location.href) candidates.push(window.parent.location.href); } catch (e) {}
   try { if (window.location && window.location.href) candidates.push(window.location.href); } catch (e) {}
   try { if (document.referrer) candidates.push(document.referrer); } catch (e) {}
+
+  function isBad(u) {
+    if (!/^https?:\/\//i.test(u)) return true;
+    if (u.indexOf('googleusercontent.com') !== -1) return true;
+    if (u.indexOf('jsdelivr.net') !== -1) return true;
+    if (u.indexOf('www.blogger.com') !== -1) return true;
+    if (u.indexOf('draft.blogger.com') !== -1) return true;
+    if (u.indexOf('about:srcdoc') !== -1) return true;
+    if (/^https?:\/\/(www\.)?blogger\.com\/?$/i.test(u)) return true;
+    if (/^file:/i.test(u)) return true;
+    return false;
+  }
+
   for (var i = 0; i < candidates.length; i++) {
     var u = String(candidates[i] || '').trim();
-    if (!/^https?:\/\//i.test(u)) continue;
-    // Reject editor / CDN / empty blogger shell URLs
-    if (u.indexOf('googleusercontent.com') !== -1) continue;
-    if (u.indexOf('jsdelivr.net') !== -1) continue;
-    if (u.indexOf('www.blogger.com') !== -1) continue;
-    if (u.indexOf('draft.blogger.com') !== -1) continue;
-    if (u.indexOf('about:srcdoc') !== -1) continue;
-    if (/^https?:\/\/(www\.)?blogger\.com\/?$/i.test(u)) continue;
-    // Prefer actual published blog post / page URLs
+    if (isBad(u)) continue;
     return u.split('#')[0];
   }
   return 'https://isrartoolzone.blogspot.com/';
@@ -516,23 +529,25 @@ function getSiteShareUrl() {
 
 window.downloadHistoryItem = async function(id){
   let list = getCompressionHistory();
-  let rawItem = list.find(h => h.id === id);
+  let rawItem = list.find(h => String(h.id) === String(id));
   let item = hydrateHistoryItemMedia(rawItem ? Object.assign({}, rawItem) : null);
   let outName = (item && item.name) ? item.name : 'compressed_image.png';
-  // Prefer in-memory blob store
   let blob = null;
   try {
     if (window._historyBlobStore && window._historyBlobStore[id]) {
       blob = window._historyBlobStore[id];
     }
   } catch (e) {}
-  // Try dataURL from item / session
   if (!blob && item && item.compressedDataUrl) {
     blob = (typeof dataUrlToBlobSync === 'function')
       ? dataUrlToBlobSync(item.compressedDataUrl)
       : dataUrlToBlobLocal(item.compressedDataUrl);
   }
-  // Resolve from IndexedDB (survives page reload)
+  if (!blob && item && item.originalDataUrl) {
+    blob = (typeof dataUrlToBlobSync === 'function')
+      ? dataUrlToBlobSync(item.originalDataUrl)
+      : dataUrlToBlobLocal(item.originalDataUrl);
+  }
   if (!blob) {
     try {
       const media = await resolveHistoryMedia(id);
@@ -543,24 +558,27 @@ window.downloadHistoryItem = async function(id){
             ? dataUrlToBlobSync(media.compressedDataUrl)
             : dataUrlToBlobLocal(media.compressedDataUrl);
           if (media.compressedDataUrl && item) item.compressedDataUrl = media.compressedDataUrl;
+        } else if (media.originalDataUrl) {
+          blob = (typeof dataUrlToBlobSync === 'function')
+            ? dataUrlToBlobSync(media.originalDataUrl)
+            : dataUrlToBlobLocal(media.originalDataUrl);
         }
       }
     } catch (e) {}
   }
   if (blob) {
-    // Keep extension matching type if possible
     if (blob.type && outName && outName.indexOf('.') === -1) {
       if (blob.type.indexOf('jpeg') >= 0) outName += '.jpg';
       else if (blob.type.indexOf('webp') >= 0) outName += '.webp';
       else if (blob.type.indexOf('png') >= 0) outName += '.png';
     }
-    downloadBlob(blob, outName);
-    addUserActivity('History Download', outName, '');
+    downloadBlob(new Blob([blob], { type: blob.type || 'image/png' }), outName);
+    try { addUserActivity('History Download', outName, ''); } catch (e) {}
     return;
   }
-  if (item && item.compressedDataUrl) {
-    downloadBlob(item.compressedDataUrl, outName);
-    addUserActivity('History Download', outName, '');
+  if (item && (item.compressedDataUrl || item.originalDataUrl)) {
+    downloadBlob(item.compressedDataUrl || item.originalDataUrl, outName);
+    try { addUserActivity('History Download', outName, ''); } catch (e) {}
     return;
   }
   alert('Compressed image data not found. Page reload ke baad image data clear ho sakta hai – image dobara compress karke Save karein.');
@@ -571,8 +589,18 @@ window.shareHistoryItem = async function(id){
   let rawItem = list.find(h => h.id === id);
   let item = hydrateHistoryItemMedia(rawItem ? Object.assign({}, rawItem) : null);
   const shareUrl = getSiteShareUrl();
+  function plainShareText(s) {
+    return String(s || '')
+      .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+      .replace(/&quot;/g, '"').replace(/&#39;/g, "'")
+      .replace(/&#8594;|&rarr;|→/g, '->')
+      .replace(/&#183;|&middot;|·/g, '-')
+      .replace(/&#\d+;/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
   const titleLine = item
-    ? (item.name + ' (' + item.originalSizeKB + ' KB → ' + item.compressedSizeKB + ' KB · ' + (item.savedPercent || 0) + '% saved)')
+    ? plainShareText(item.name + ' (' + item.originalSizeKB + ' KB -> ' + item.compressedSizeKB + ' KB - ' + (item.savedPercent || 0) + '% saved)')
     : 'Compress Image PRO';
 
   // Resolve image blob from memory / dataURL / IndexedDB
@@ -618,12 +646,22 @@ window.shareHistoryItem = async function(id){
         if (navigator.canShare && !navigator.canShare({ files: [shareFile] })) canFiles = false;
       } catch (e) { canFiles = true; }
       if (canFiles) {
-        await navigator.share({
-          files: [shareFile],
-          title: fname,
-          text: titleLine
-        });
-        addUserActivity('History Share', fname, '');
+        var shareTextWithLink = titleLine + (shareUrl ? ('\n' + shareUrl) : '');
+        try {
+          await navigator.share({
+            files: [shareFile],
+            title: fname,
+            text: shareTextWithLink,
+            url: shareUrl || undefined
+          });
+        } catch (shareComboErr) {
+          await navigator.share({
+            files: [shareFile],
+            title: fname,
+            text: shareTextWithLink
+          });
+        }
+        addUserActivity('History Share', fname, shareUrl || '');
         return;
       }
     } catch (fileErr) {
@@ -632,33 +670,46 @@ window.shareHistoryItem = async function(id){
     }
   }
 
-  // If file share not supported, download the image so user can manually share from gallery
-  if (blob) {
-    try {
-      downloadBlob(blob, fname);
-      alert('Is device par direct image share support nahi hai.\\nImage download ho gayi hai – WhatsApp gallery se select karke share karein.');
-      addUserActivity('History Share Download Fallback', fname, '');
-      return;
-    } catch (e) {}
-  }
-
-  // Last fallback: text only (no broken blogger.com link spam)
-  const shareText = titleLine + (shareUrl ? ('\\n' + shareUrl) : '');
+  // Fallbacks: image + website page link (jahan tool embed hai)
+  const shareText = titleLine + (shareUrl ? ('\n' + shareUrl) : '');
   if (navigator.share) {
     try {
       await navigator.share({
         title: 'Israr Tool Zone Compress Image PRO',
-        text: shareText
+        text: shareText,
+        url: shareUrl || undefined
       });
       addUserActivity('History Share', (item && item.name) || 'Compressed Image', shareUrl || '');
       return;
     } catch (textErr) {
       if (textErr && textErr.name === 'AbortError') return;
+      try {
+        await navigator.share({
+          title: 'Israr Tool Zone Compress Image PRO',
+          text: shareText
+        });
+        addUserActivity('History Share', (item && item.name) || 'Compressed Image', shareUrl || '');
+        return;
+      } catch (e2) {
+        if (e2 && e2.name === 'AbortError') return;
+      }
     }
   }
 
+  if (blob) {
+    try {
+      downloadBlob(blob, fname);
+      if (shareUrl && navigator.clipboard && navigator.clipboard.writeText) {
+        try { await navigator.clipboard.writeText(shareText); } catch (e) {}
+      }
+      alert('Image download ho gayi.\nWebsite link bhi copy ho gaya (support ho to).\nWhatsApp me photo + link share kar sakte ho.');
+      addUserActivity('History Share Download Fallback', fname, shareUrl || '');
+      return;
+    } catch (e) {}
+  }
+
   if (navigator.clipboard && navigator.clipboard.writeText) {
-    try { await navigator.clipboard.writeText(shareText); alert('Share text clipboard me copy ho gaya.'); } catch (e) {}
+    try { await navigator.clipboard.writeText(shareText); alert('Share text + website link clipboard me copy ho gaya.'); } catch (e) {}
   } else {
     alert('Image data nahi mili share karne ke liye. Image dobara compress karke Save karein.');
   }
@@ -1589,82 +1640,61 @@ renderCompressionHistory('');
   }
 
   function downloadBlob(blobOrSource, filename) {
-    const cleanName = filename || 'compressed_image.png';
+    var cleanName = filename || 'compressed_image.png';
     if (!blobOrSource) return;
 
-    function forceAnchorDownload(href, name, blobObj) {
+    function toBlob(src) {
       try {
-        if (blobObj && typeof navigator !== 'undefined' && navigator.msSaveOrOpenBlob) {
-          navigator.msSaveOrOpenBlob(blobObj, name);
-          return true;
-        }
+        if (src instanceof Blob) return new Blob([src], { type: src.type || 'application/octet-stream' });
+        if (typeof src === 'string' && src.indexOf('data:') === 0) return dataUrlToBlobSync(src);
+        if (src) return new Blob([src], { type: 'application/octet-stream' });
       } catch (e) {}
-      try {
-        const a = document.createElement('a');
-        a.href = href;
-        a.download = name;
-        a.target = '_blank';
-        a.rel = 'noopener noreferrer';
-        a.style.display = 'none';
-        document.body.appendChild(a);
-        // Some mobile WebViews need a real user-gesture sync click
-        if (typeof a.click === 'function') a.click();
-        else {
-          const evt = document.createEvent('MouseEvents');
-          evt.initEvent('click', true, true);
-          a.dispatchEvent(evt);
-        }
-        setTimeout(function() { try { a.remove(); } catch (e) {} }, 2500);
-        return true;
-      } catch (e) {
-        return false;
-      }
+      return null;
     }
 
-    // Normalize to Blob when possible
-    let blob = null;
-    if (blobOrSource instanceof Blob) {
-      blob = blobOrSource;
-    } else if (typeof blobOrSource === 'string' && blobOrSource.startsWith('data:')) {
-      blob = dataUrlToBlobSync(blobOrSource);
-    } else if (typeof blobOrSource === 'string' && (blobOrSource.startsWith('blob:') || blobOrSource.startsWith('http'))) {
-      // Use FileSaver / anchor on URL directly
-      forceAnchorDownload(blobOrSource, cleanName, null);
-      return;
-    } else if (blobOrSource) {
-      try { blob = new Blob([blobOrSource], { type: 'image/png' }); } catch (e) {}
+    function trigger(blob, name) {
+      if (!blob) return false;
+      // Unique object URL every click
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = name;
+      a.style.cssText = 'position:fixed;left:-9999px;top:-9999px;opacity:0;';
+      document.body.appendChild(a);
+      // Sync click in same user-gesture turn
+      a.click();
+      setTimeout(function () {
+        try { a.remove(); } catch (e) {}
+        try { URL.revokeObjectURL(url); } catch (e) {}
+      }, 15000);
+      return true;
     }
+
+    // String blob/http URL path
+    if (typeof blobOrSource === 'string' && (blobOrSource.indexOf('blob:') === 0 || blobOrSource.indexOf('http') === 0)) {
+      var a2 = document.createElement('a');
+      a2.href = blobOrSource;
+      a2.download = cleanName;
+      a2.style.cssText = 'position:fixed;left:-9999px;top:-9999px;opacity:0;';
+      document.body.appendChild(a2);
+      a2.click();
+      setTimeout(function () { try { a2.remove(); } catch (e) {} }, 15000);
+      return;
+    }
+
+    var blob = toBlob(blobOrSource);
     if (!blob) return;
 
-    // 1) FileSaver.js (best for desktop + many mobiles)
-    if (typeof saveAs === 'function') {
+    // Prefer FileSaver on desktop only; on mobile anchor is more reliable for repeat clicks
+    var ua = (typeof navigator !== 'undefined' && navigator.userAgent) ? navigator.userAgent : '';
+    var isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(ua);
+    if (!isMobile && typeof saveAs === 'function') {
       try { saveAs(blob, cleanName); return; } catch (e) {}
     }
-
-    // 2) Object URL + anchor download
-    let objUrl = null;
-    try {
-      objUrl = URL.createObjectURL(blob);
-      if (forceAnchorDownload(objUrl, cleanName, blob)) {
-        setTimeout(function() { try { URL.revokeObjectURL(objUrl); } catch (e) {} }, 60000);
-        return;
-      }
-    } catch (e) {}
-
-    // 3) data: URL fallback (works in some iframes where blob: is blocked)
-    try {
-      const reader = new FileReader();
-      reader.onload = function() {
-        forceAnchorDownload(reader.result, cleanName, blob);
-      };
-      reader.readAsDataURL(blob);
-      return;
-    } catch (e) {}
-
-    // 4) Last resort: open in new tab
-    try {
-      if (objUrl) window.open(objUrl, '_blank');
-    } catch (e) {}
+    if (typeof navigator !== 'undefined' && navigator.msSaveOrOpenBlob) {
+      try { navigator.msSaveOrOpenBlob(blob, cleanName); return; } catch (e) {}
+    }
+    trigger(blob, cleanName);
   }
 
   function debounce(func, delay) {
@@ -1952,23 +1982,26 @@ renderCompressionHistory('');
       const previewBtn = card.querySelector('.preview-btn');
 
       if (downloadBtn) {
-        downloadBtn.addEventListener('click', (ev) => {
-          ev.preventDefault();
-          ev.stopPropagation();
-          if (downloadBtn.dataset.dlLock === '1') return;
-          downloadBtn.dataset.dlLock = '1';
-          setTimeout(function() { try { downloadBtn.dataset.dlLock = ''; } catch(e){} }, 1200);
-          const fd = filesToProcess[index];
-          if (!fd || !(fd.compressedFile || fd.compressedDataUrl || fd.compressedObjectUrl)) {
+        downloadBtn.onclick = function (ev) {
+          try { if (ev) { ev.preventDefault(); ev.stopPropagation(); } } catch (e) {}
+          downloadBtn.disabled = false;
+          var fd = filesToProcess[index];
+          if (!fd) {
             alert('Pehle compress hone dein, phir Download karein.');
-            downloadBtn.dataset.dlLock = '';
             return;
           }
-          const fname = (fd.compressedFile && fd.compressedFile.name) || (file && file.name) || 'compressed_image.png';
-          const srcData = fd.compressedFile || fd.compressedDataUrl || fd.compressedObjectUrl;
-          downloadBlob(srcData, fname);
-          try { addUserActivity('Download Compressed Image', fname, ''); } catch(e){}
-        });
+          var src = fd.compressedFile || fd.compressedDataUrl || fd.compressedObjectUrl || fd.originalFile || fd.originalDataUrl;
+          if (!src) {
+            alert('Pehle compress hone dein, phir Download karein.');
+            return;
+          }
+          var fname = (fd.compressedFile && fd.compressedFile.name) || (file && file.name) || 'compressed_image.png';
+          var freshPayload = (fd.compressedFile instanceof Blob)
+            ? new Blob([fd.compressedFile], { type: fd.compressedFile.type || 'image/png' })
+            : src;
+          downloadBlob(freshPayload, fname);
+          try { addUserActivity('Download Compressed Image', fname, ''); } catch (e) {}
+        };
       }
 
       function setViewMode(mode) {
@@ -3061,109 +3094,109 @@ renderCompressionHistory('');
       `;
       frag.appendChild(card);
 
-      const cardDelay = FORMAT_SPECS.indexOf(spec) * 20;
-      setTimeout(async () => {
-        const compEl = card.querySelector('[data-role="comp-size"]');
-        const slider = card.querySelector('[data-role="qslider"]');
-        const qval = card.querySelector('[data-role="qval"]');
-        try {
-          const c2 = document.createElement('canvas');
-          c2.width = canvas.width; c2.height = canvas.height;
-          const cx = c2.getContext('2d');
+      const compEl = card.querySelector('[data-role="comp-size"]');
+      const slider = card.querySelector('[data-role="qslider"]');
+      const qval = card.querySelector('[data-role="qval"]');
+
+      async function generateForSlider(qq) {
+        const c2 = document.createElement('canvas');
+        c2.width = canvas.width; c2.height = canvas.height;
+        const cx = c2.getContext('2d', { alpha: true });
+        if (spec.key === 'jpeg' || spec.key === 'bmp' || spec.key === 'tiff') {
+          cx.fillStyle = '#ffffff'; cx.fillRect(0, 0, c2.width, c2.height);
+        } else {
           cx.clearRect(0, 0, c2.width, c2.height);
-          cx.drawImage(canvas, 0, 0);
-          let blob = await canvasToFormatBlob(c2, spec, q, sourceFile);
-          if (!blob) throw new Error('empty blob');
-          const url = URL.createObjectURL(blob);
-          let dataUrl = null;
-          try { dataUrl = await blobToDataUrl(blob); } catch (e) {}
-          multiFormatCache[spec.key] = { blob, size: blob.size, objectUrl: url, dataUrl, quality: q };
-          const kb = (blob.size / 1024).toFixed(2);
-          const saved = Math.round((1 - blob.size / sourceFile.size) * 100);
-          const savedLabel = saved >= 0 ? (saved + '% saved') : (Math.abs(saved) + '% larger');
+        }
+        cx.drawImage(canvas, 0, 0);
+        let blob = await canvasToFormatBlob(c2, spec, qq, sourceFile);
+        if (!blob) throw new Error('empty blob');
+        const prev = multiFormatCache[spec.key];
+        if (prev && prev.objectUrl) try { URL.revokeObjectURL(prev.objectUrl); } catch (e) {}
+        const url = URL.createObjectURL(blob);
+        let dataUrl = null;
+        try { dataUrl = await blobToDataUrl(blob); } catch (e) {}
+        multiFormatCache[spec.key] = { blob, size: blob.size, objectUrl: url, dataUrl, quality: qq, canvas: c2 };
+        const kb = (blob.size / 1024).toFixed(2);
+        const saved = Math.round((1 - blob.size / sourceFile.size) * 100);
+        const savedLabel = saved >= 0 ? (saved + '% saved') : (Math.abs(saved) + '% larger');
+        if (compEl) {
           compEl.textContent = `Compressed: ${kb} KB (${savedLabel})`;
           compEl.style.color = blob.size <= sourceFile.size ? '#22c55e' : '#f59e0b';
-        } catch (err) {
-          console.warn(spec.key, err);
-          compEl.textContent = 'Not supported / encode failed';
-          compEl.style.color = '#ef4444';
-          multiFormatCache[spec.key] = null;
         }
+        return blob;
+      }
 
-        const reencode = async () => {
-          const qq = Math.max(0.05, Math.min(0.99, Number(slider.value) / 100));
-          qval.textContent = String(Math.round(qq * 100));
-          compEl.textContent = 'Compressing...';
-          try {
-            const c2 = document.createElement('canvas');
-            c2.width = canvas.width; c2.height = canvas.height;
-            const cx = c2.getContext('2d');
-            if (spec.key === 'jpeg' || spec.key === 'bmp' || spec.key === 'tiff') {
-              cx.fillStyle = '#ffffff'; cx.fillRect(0,0,c2.width,c2.height);
-            } else cx.clearRect(0,0,c2.width,c2.height);
-            cx.drawImage(canvas, 0, 0);
-            let blob = await canvasToFormatBlob(c2, spec, qq, sourceFile);
-            if (!blob) throw new Error('empty');
-            const prev = multiFormatCache[spec.key];
-            if (prev && prev.objectUrl) try { URL.revokeObjectURL(prev.objectUrl); } catch(e){}
-            const url = URL.createObjectURL(blob);
-            let dataUrl = null;
-            try { dataUrl = await blobToDataUrl(blob); } catch (e) {}
-            multiFormatCache[spec.key] = { blob, size: blob.size, objectUrl: url, dataUrl, quality: qq, canvas: c2 };
-            const kb = (blob.size / 1024).toFixed(2);
-            const saved = Math.round((1 - blob.size / sourceFile.size) * 100);
-            const savedLabel = saved >= 0 ? (saved + '% saved') : (Math.abs(saved) + '% larger');
-            compEl.textContent = `Compressed: ${kb} KB (${savedLabel})`;
-            compEl.style.color = blob.size <= sourceFile.size ? '#22c55e' : '#f59e0b';
-          } catch (e) {
+      const reencode = async () => {
+        const qq = Math.max(0.05, Math.min(0.99, Number(slider ? slider.value : (q * 100)) / 100));
+        if (qval) qval.textContent = String(Math.round(qq * 100));
+        if (compEl) compEl.textContent = 'Compressing...';
+        try {
+          await generateForSlider(qq);
+        } catch (e) {
+          if (compEl) {
             compEl.textContent = 'Encode failed';
             compEl.style.color = '#ef4444';
           }
-        };
-        let t = null;
-        slider.addEventListener('input', () => { qval.textContent = slider.value; });
+        }
+      };
+
+      let t = null;
+      if (slider) {
+        slider.addEventListener('input', () => { if (qval) qval.textContent = slider.value; });
         slider.addEventListener('change', () => { clearTimeout(t); t = setTimeout(reencode, 40); });
         slider.addEventListener('mouseup', () => { clearTimeout(t); t = setTimeout(reencode, 25); });
         slider.addEventListener('touchend', () => { clearTimeout(t); t = setTimeout(reencode, 25); });
+      }
 
-        card.querySelector('[data-act="download"]').addEventListener('click', async (ev) => {
-          try { if (ev && ev.preventDefault) ev.preventDefault(); } catch (e) {}
-          try { if (ev && ev.stopPropagation) ev.stopPropagation(); } catch (e) {}
+      const dlBtn = card.querySelector('[data-act="download"]');
+      if (dlBtn) {
+        dlBtn.onclick = async (ev) => {
+          try { if (ev) { ev.preventDefault(); ev.stopPropagation(); } } catch (e) {}
+          dlBtn.disabled = false;
           const base = (sourceFile.name || 'image').replace(/\.[^.]+$/, '') || 'image';
           const outName = base + '.' + spec.ext;
+          const curQ = Math.max(0.05, Math.min(0.99, Number(slider ? slider.value : (q * 100)) / 100));
           let entry = multiFormatCache[spec.key];
-          // Prefer already-cached blob so download stays inside user-gesture (mobile)
-          if (entry && entry.blob) {
-            downloadBlob(entry.blob, outName);
-            addUserActivity('Download Format', spec.label, '');
-            return;
-          }
-          if (entry && entry.dataUrl) {
-            downloadBlob(entry.dataUrl, outName);
-            addUserActivity('Download Format', spec.label, '');
+          if (entry && entry.blob && Math.abs((entry.quality || q) - curQ) < 0.005) {
+            downloadBlob(new Blob([entry.blob], { type: entry.blob.type || spec.mime || 'application/octet-stream' }), outName);
+            try { addUserActivity('Download Format', spec.label, ''); } catch (e) {}
             return;
           }
           try {
             if (compEl) compEl.textContent = 'Preparing download...';
-            const curQ = Math.max(0.05, Math.min(0.99, Number(slider ? slider.value : (q * 100)) / 100));
-            const blob = await encodeFormatFromSource(spec, curQ);
-            if (!blob) throw new Error('empty blob');
-            const url = URL.createObjectURL(blob);
-            multiFormatCache[spec.key] = { blob, size: blob.size, objectUrl: url, quality: curQ };
-            const kb = (blob.size / 1024).toFixed(2);
-            const saved = Math.round((1 - blob.size / sourceFile.size) * 100);
-            const savedLabel = saved >= 0 ? (saved + '% saved') : (Math.abs(saved) + '% larger');
-            if (compEl) compEl.textContent = 'Compressed: ' + kb + ' KB (' + savedLabel + ')';
-            downloadBlob(blob, outName);
-            addUserActivity('Download Format', spec.label, '');
+            const blob = await generateForSlider(curQ);
+            downloadBlob(new Blob([blob], { type: blob.type || spec.mime || 'application/octet-stream' }), outName);
+            try { addUserActivity('Download Format', spec.label, ''); } catch (e) {}
           } catch (err) {
-            console.error('format download error', err);
-            alert(spec.label + ' download fail. Thoda wait karke phir try karein, ya dusra format choose karein.');
+            try {
+              const fbBlob = await encodeFormatFromSource(spec, curQ);
+              downloadBlob(new Blob([fbBlob], { type: fbBlob.type || spec.mime || 'application/octet-stream' }), outName);
+              try { addUserActivity('Download Format', spec.label, ''); } catch (e) {}
+            } catch (err2) {
+              console.error('format download error', err2);
+              alert(spec.label + ' download fail. Thoda wait karke phir try karein, ya dusra format choose karein.');
+            }
           }
-        });
-        card.querySelector('[data-act="preview"]').addEventListener('click', () => openFormatPreview(spec.key));
-        card.querySelector('[data-act="info"]').addEventListener('click', () => openFormatInfo(spec.key));
-      }, cardDelay);
+        };
+      }
+
+      const prevBtn = card.querySelector('[data-act="preview"]');
+      if (prevBtn) prevBtn.onclick = () => openFormatPreview(spec.key);
+      const infoBtn = card.querySelector('[data-act="info"]');
+      if (infoBtn) infoBtn.onclick = () => openFormatInfo(spec.key);
+
+      setTimeout(async () => {
+        try {
+          await generateForSlider(q);
+        } catch (err) {
+          console.warn(spec.key, err);
+          if (compEl) {
+            compEl.textContent = 'Not supported / encode failed';
+            compEl.style.color = '#ef4444';
+          }
+          multiFormatCache[spec.key] = null;
+        }
+      }, FORMAT_SPECS.indexOf(spec) * 20);
     }
     grid.innerHTML = '';
     grid.appendChild(frag);
