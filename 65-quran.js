@@ -1,4 +1,4 @@
-/* ==================== THEME & ANIMATED BUBBLES ==================== */
+
 const vipThemes = [
   /* 01 Ocean Blue (DEFAULT) */ {bg:'#0a121c',panel:'#141e2e',card:'#1c283c',btn:'#26344c',accent:'#60a5fa',orangeLight:'#bfdbfe',border:'rgba(96,165,250,0.40)',grad:'linear-gradient(115deg,#2563eb 0%,#60a5fa 50%,#93c5fd 100%)'},
   /* 02 Classic Teal */         {bg:'#001519',panel:'#00383b',card:'#00484b',btn:'#00616a',accent:'#38bdf8',orangeLight:'#9af5df',border:'rgba(56,189,248,0.42)',grad:'linear-gradient(115deg,#0e7490 0%,#38bdf8 55%,#7dd3fc 100%)'},
