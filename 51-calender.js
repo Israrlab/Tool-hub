@@ -410,6 +410,56 @@
     return { day: d, month: m2, year: y2, jd: jd };
   }
 
+  /*
+   * Difference UI: −2 … +2, default 0 = 4 Rajab (local default).
+   * Algorithm base (adjust 0) = 6 Rajab, isliye actual JD adjust = difference − 2.
+   *   Difference  0 → adjust −2 → 4 Rajab
+   *   Difference −2 → adjust −4 → 2 Rajab
+   *   Difference +2 → adjust  0 → 6 Rajab
+   */
+  var DIFF_KEY = "israr_hijri_date_diff";
+  var DIFF_DEFAULT = 0;
+  var BASE_CAL_SHIFT = -2; /* 6 Rajab → 4 Rajab at Difference 0 */
+
+  function getDifference() {
+    try {
+      var raw = localStorage.getItem(DIFF_KEY);
+      if (raw === null || raw === "") return DIFF_DEFAULT;
+      var v = parseInt(raw, 10);
+      if (isNaN(v)) return DIFF_DEFAULT;
+      return Math.max(-2, Math.min(2, v));
+    } catch (e) { return DIFF_DEFAULT; }
+  }
+  function setDifference(v) {
+    v = Math.max(-2, Math.min(2, (v | 0)));
+    try { localStorage.setItem(DIFF_KEY, String(v)); } catch (e) {}
+    return v;
+  }
+  /* Actual adjust passed into kuwaitiCalendar */
+  function getMoonOffset() {
+    return getDifference() + BASE_CAL_SHIFT;
+  }
+  function updateMoonOffsetUI() {
+    var v = getDifference();
+    var label = document.getElementById("moonOffsetLabel");
+    if (label) {
+      if (v === 0) label.textContent = "Difference: 0";
+      else if (v > 0) label.textContent = "Difference: +" + v;
+      else label.textContent = "Difference: " + v;
+    }
+    var minus = document.getElementById("moonOffsetMinus");
+    var plus = document.getElementById("moonOffsetPlus");
+    if (minus) minus.disabled = (v <= -2);
+    if (plus) plus.disabled = (v >= 2);
+  }
+  function applyMoonAdjAndRefresh() {
+    updateMoonOffsetUI();
+    if (typeof GregToIsl === "function") GregToIsl();
+    if (typeof renderFullCalendar === "function") {
+      try { renderFullCalendar(); } catch (e) {}
+    }
+  }
+
   function islamicToJulian(hy, hm, hd) {
     return Math.floor((11 * hy + 3) / 30) + 354 * hy + 30 * hm
          - Math.floor((hm - 1) / 2) + hd + 1948440 - 385;
@@ -1522,7 +1572,8 @@ function highlightSearchTerm(text, term) {
       gd = maxDays;
       gDay.value = String(gd);
     }
-    var h = kuwaitiCalendar(gy, gm, gd, 0);
+    var moonAdj = getMoonOffset();
+    var h = kuwaitiCalendar(gy, gm, gd, moonAdj);
     var wd = new Date(gy, gm - 1, gd).getDay();
     var gObj = { year: gy, month: gm, day: gd };
     var oneLineTag = getShortOneLineEventTag(h.month, h.day);
@@ -1541,6 +1592,7 @@ function highlightSearchTerm(text, term) {
     }
     renderGregHolidayCountdown(gy);
     window._lastConvertedText = resultEl.innerText;
+    updateMoonOffsetUI();
   }
 
   function IslToGreg() {
@@ -1577,11 +1629,31 @@ function highlightSearchTerm(text, term) {
   hYear.addEventListener("change", IslToGreg);
 
   try {
-    var nowH = kuwaitiCalendar(today.getFullYear(), today.getMonth() + 1, today.getDate(), 0);
+    var nowH = kuwaitiCalendar(today.getFullYear(), today.getMonth() + 1, today.getDate(), getMoonOffset());
     if (hYear) hYear.value = nowH.year;
     if (hMonth) hMonth.value = nowH.month;
     if (hDay) hDay.value = Math.min(nowH.day, 30);
   } catch (e) {}
+
+  var moonMinusBtn = document.getElementById("moonOffsetMinus");
+  var moonPlusBtn = document.getElementById("moonOffsetPlus");
+  if (moonMinusBtn) {
+    moonMinusBtn.addEventListener("click", function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      setDifference(getDifference() - 1);
+      applyMoonAdjAndRefresh();
+    });
+  }
+  if (moonPlusBtn) {
+    moonPlusBtn.addEventListener("click", function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      setDifference(getDifference() + 1);
+      applyMoonAdjAndRefresh();
+    });
+  }
+  updateMoonOffsetUI();
 
   GregToIsl();
   renderGregHolidayCountdown(parseInt(gYear.value, 10) || new Date().getFullYear());
@@ -1601,8 +1673,9 @@ function highlightSearchTerm(text, term) {
   function getHijriMonthBadge(gy, gm) {
     var daysInMonth = new Date(gy, gm, 0).getDate();
     var counts = {};
+    var badgeAdj = getMoonOffset();
     for (var d = 1; d <= daysInMonth; d++) {
-      var h = kuwaitiCalendar(gy, gm, d, 0);
+      var h = kuwaitiCalendar(gy, gm, d, badgeAdj);
       counts[h.month] = (counts[h.month] || 0) + 1;
     }
     var ordered = Object.keys(counts).map(Number).sort(function(a, b) { return a - b; });
@@ -1612,7 +1685,7 @@ function highlightSearchTerm(text, term) {
   }
 
   function getCellFestivalInfo(gy, gm, gd) {
-    var h = kuwaitiCalendar(gy, gm, gd, 0);
+    var h = kuwaitiCalendar(gy, gm, gd, getMoonOffset());
     var cellDateObj = new Date(gy, gm - 1, gd);
     var nowMidnight = new Date();
     nowMidnight.setHours(0, 0, 0, 0);
@@ -1848,11 +1921,12 @@ function highlightSearchTerm(text, term) {
       '<div class="full-cal-header"><div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div></div>' +
       '<div class="full-cal-body">';
 
+    var calMoonAdj = getMoonOffset();
     for (var e = 0; e < startWd; e++) html += '<div class="full-cal-cell empty"></div>';
     for (var d = 1; d <= daysInMonth; d++) {
       var isToday = (d === nowDt.getDate() && calViewMonth === nowDt.getMonth() + 1 && calViewYear === nowDt.getFullYear());
       var wd = new Date(calViewYear, calViewMonth - 1, d).getDay();
-      var h = kuwaitiCalendar(calViewYear, calViewMonth, d, 0);
+      var h = kuwaitiCalendar(calViewYear, calViewMonth, d, calMoonAdj);
       var hol = getHolidayLabelForGregDay(calViewYear, calViewMonth, d);
       var hLabel = String(h.day);
       if (calMode === "muslim") {
@@ -1917,7 +1991,7 @@ function highlightSearchTerm(text, term) {
         if (didLongPress) { didLongPress = false; return; }
         calSelectedDay = day;
         calHighlightDay = 0;
-        var h = kuwaitiCalendar(calViewYear, calViewMonth, day, 0);
+        var h = kuwaitiCalendar(calViewYear, calViewMonth, day, getMoonOffset());
         var wd = new Date(calViewYear, calViewMonth - 1, day).getDay();
         var hol = getHolidayLabelForGregDay(calViewYear, calViewMonth, day);
         var txt = day + " " + gregMonthNames[calViewMonth] + " " + calViewYear + " · " + weekdayNames[wd] + " · " + h.day + " " + hijriMonthNames[h.month] + " " + h.year + " AH";
@@ -3316,4 +3390,3 @@ function highlightSearchTerm(text, term) {
     initThemeSelectPopups();
   }
 })();
-
