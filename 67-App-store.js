@@ -1,3 +1,4 @@
+
 (function () {
   "use strict";
 
@@ -261,28 +262,7 @@
     if (typeof item.active !== "number") item.active = 2500 + (seed % 8500);
     if (typeof item.todayViews !== "number") item.todayViews = 15000 + (seed % 65000);
   });
-  setInterval(function() {
-    originalItems.forEach(function(item) {
-      // New User count can rise or fall a little each tick.
-      item.newUsers = Math.max(0, item.newUsers + (Math.floor(Math.random() * 15) - 7));
-      // Active User count can also rise or fall, within a reasonable demo range.
-      item.active = Math.max(0, Math.min(15000, item.active + (Math.floor(Math.random() * 21) - 10)));
-      // Intentionally do not modify item.todayViews: it must remain stable.
-    });
-    document.querySelectorAll('.bst-item-container').forEach(function(card) {
-      var newValEl = card.querySelector('.new-user-val');
-      var activeValEl = card.querySelector('.active-val');
-      // Today Views is intentionally excluded so its value never increases or decreases.
-      if (newValEl) {
-        var curNew = parseInt(newValEl.textContent.replace(/,/g, ''), 10);
-        if (!isNaN(curNew)) newValEl.textContent = Math.max(0, curNew + (Math.floor(Math.random() * 15) - 7)).toLocaleString();
-      }
-      if (activeValEl) {
-        var curActive = parseInt(activeValEl.textContent.replace(/,/g, ''), 10);
-        if (!isNaN(curActive)) activeValEl.textContent = Math.max(0, Math.min(15000, curActive + (Math.floor(Math.random() * 21) - 10))).toLocaleString();
-      }
-    });
-  }, 1000);
+
 
   /* ELEMENTS */
   var grid = document.getElementById("bst-grid");
@@ -403,7 +383,7 @@
   }
 
   function getWebsiteScreenshot(url) {
-    return "https://s.wordpress.com/mshots/v1/" + encodeURIComponent(url) + "?w=600";
+    return "";
   }
 
   function getFilteredItems() {
@@ -1531,20 +1511,17 @@
       if (tb) tb.scrollIntoView({ behavior: "smooth", block: "nearest" });
     } catch (e) {}
 
-    if (loadingTimer) clearTimeout(loadingTimer);
-    loadingTimer = setTimeout(function() {
-      loadingTimer = null;
-      try {
-        if (typeof callback === "function") callback();
-        updateURLState("home");
-        renderPage();
-      } catch (err) {
-        console.error("Sort/render error:", err);
-        try { renderPage(); } catch (e2) {}
-      } finally {
-        if (inlineLoader) inlineLoader.classList.remove("active");
-      }
-    }, 1000);
+    if (loadingTimer) { clearTimeout(loadingTimer); loadingTimer = null; }
+    try {
+      if (typeof callback === "function") callback();
+      updateURLState("home");
+      renderPage();
+    } catch (err) {
+      console.error("Sort/render error:", err);
+      try { renderPage(); } catch (e2) {}
+    } finally {
+      if (inlineLoader) inlineLoader.classList.remove("active");
+    }
   }
 
   var currentAppView = "home";
@@ -1952,11 +1929,11 @@
       // Fast progress \u2013 website ke load ke hisaab se, der tak nahi
       window._visitProgTimer = setInterval(function () {
         if (pct >= 88) return;
-        var step = pct < 30 ? 5 : (pct < 55 ? 3 : (pct < 75 ? 2 : 1));
-        pct = Math.min(88, pct + step);
+        var step = pct < 40 ? 12 : (pct < 75 ? 8 : 4);
+        pct = Math.min(92, pct + step);
         if (progBar) progBar.style.width = pct + "%";
         if (progPct) progPct.textContent = pct + "%";
-      }, 80);
+      }, 45);
     }
 
     // Load complete \u2192 100%, phir ~1s pehle feel: turant 100% + 350ms me hide (site jaldi dikhe)
@@ -1983,6 +1960,16 @@
         iframe.onload = function () {
           if (window._visitClosing) { hideProgress(); return; }
           loadOk = true;
+
+          /* Visit site load ke baad outer Blogger page par Back guard ko
+             sabse upar rakho, taaki pehla Android Back inner preview/history
+             mein na jaye balki seedha App Store Home khole. */
+          try {
+            if (window.parent && window.parent !== window) {
+              window.parent.postMessage({ type: "bst-subview-loaded" }, "*");
+            }
+          } catch (eBackGuard) {}
+
           finishProgressThen(function () {
             if (window._visitClosing) return;
             try {
@@ -2005,7 +1992,8 @@
           try {
             var tpl = (window.parent && window.parent.document) ? window.parent.document.getElementById("builderCode") : null;
             if (tpl && tpl.innerHTML) {
-              var cleanHtml = tpl.innerHTML.replace(/bstArmBackTrap\s*\(\s*\)/g, "false");
+              /* Preserve the App Store's internal Back-trap calls. */
+              var cleanHtml = tpl.innerHTML;
               iframe.removeAttribute("src");
               iframe.srcdoc = cleanHtml;
             } else {
@@ -2026,7 +2014,7 @@
           finishProgressThen(function () {
             if (fallback) fallback.style.display = "none";
           });
-        }, 4500);
+        }, 1600);
       } else {
         iframe.src = "about:blank";
         hideProgress();
