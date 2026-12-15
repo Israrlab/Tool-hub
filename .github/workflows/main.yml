@@ -1,0 +1,16 @@
+name: Auto Purge jsDelivr
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  purge:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Purge jsDelivr Cache
+        run: |
+          curl https://purge.jsdelivr.net/gh/Israrlab/Tool-hub@main/Card.js
+          curl https://purge.jsdelivr.net/gh/Israrlab/Tool-hub@main/App-store.js
+          curl https://purge.jsdelivr.net/gh/Israrlab/Tool-hub@main/51-calender.js
