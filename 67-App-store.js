@@ -1,4 +1,3 @@
-
 (function () {
   "use strict";
 
@@ -60,12 +59,57 @@
     { name: 'Moonlight Teal', bg: '#041317', panel: 'linear-gradient(145deg, #09272d, #041317)', card: 'linear-gradient(145deg, #10383f, #09272d)', btn: 'linear-gradient(135deg, #174c55, #09272d)', header: 'linear-gradient(115deg, #06b6d4 0%, #a5f3fc 100%)', footer: 'radial-gradient(circle at 0% 0%, #06b6d433, transparent 48%), linear-gradient(135deg, #041317, #09272d)' }
   ];
 
+  var vipThemeAccents = [
+    { accent: "#e95a00", light: "#f19459", dark: "#a84100", rgb: "233, 90, 0" },
+    { accent: "#9333ea", light: "#b97af1", dark: "#6a25a8", rgb: "147, 51, 234" },
+    { accent: "#059669", light: "#5cbb9e", dark: "#046c4c", rgb: "5, 150, 105" },
+    { accent: "#6b21a8", light: "#9f6fc6", dark: "#4d1879", rgb: "107, 33, 168" },
+    { accent: "#dc2626", light: "#e87272", dark: "#9e1b1b", rgb: "220, 38, 38" },
+    { accent: "#0284c7", light: "#5bafdb", dark: "#015f8f", rgb: "2, 132, 199" },
+    { accent: "#d97706", light: "#e6a75d", dark: "#9c5604", rgb: "217, 119, 6" },
+    { accent: "#374151", light: "#7d848e", dark: "#282f3a", rgb: "55, 65, 81" },
+    { accent: "#0d9488", light: "#62b9b2", dark: "#096b62", rgb: "13, 148, 136" },
+    { accent: "#a21caf", light: "#c36bcb", dark: "#75147e", rgb: "162, 28, 175" },
+    { accent: "#65a30d", light: "#9bc362", dark: "#497509", rgb: "101, 163, 13" },
+    { accent: "#ea580c", light: "#f19261", dark: "#a83f09", rgb: "234, 88, 12" },
+    { accent: "#4f46e5", light: "#8d87ee", dark: "#3932a5", rgb: "79, 70, 229" },
+    { accent: "#be185d", light: "#d56996", dark: "#891143", rgb: "190, 24, 93" },
+    { accent: "#0369a1", light: "#5b9ec2", dark: "#024c74", rgb: "3, 105, 161" },
+    { accent: "#b77908", light: "#d0a85e", dark: "#845706", rgb: "183, 121, 8" },
+    { accent: "#0284c7", light: "#5bafdb", dark: "#015f8f", rgb: "2, 132, 199" },
+    { accent: "#db2777", light: "#e873a7", dark: "#9e1c56", rgb: "219, 39, 119" },
+    { accent: "#14b8a6", light: "#66d1c5", dark: "#0e8478", rgb: "20, 184, 166" },
+    { accent: "#3b82f6", light: "#80aef9", dark: "#2a5eb1", rgb: "59, 130, 246" },
+    { accent: "#c26932", light: "#d79e7a", dark: "#8c4c24", rgb: "194, 105, 50" },
+    { accent: "#8b5cf6", light: "#b495f9", dark: "#6442b1", rgb: "139, 92, 246" },
+    { accent: "#059669", light: "#5cbb9e", dark: "#046c4c", rgb: "5, 150, 105" },
+    { accent: "#e11d48", light: "#ec6c88", dark: "#a21534", rgb: "225, 29, 72" },
+    { accent: "#b3750e", light: "#cea562", dark: "#81540a", rgb: "179, 117, 14" },
+    { accent: "#64748b", light: "#9aa5b4", dark: "#485464", rgb: "100, 116, 139" },
+    { accent: "#629716", light: "#99bb68", dark: "#476d10", rgb: "98, 151, 22" },
+    { accent: "#8d63bc", light: "#b59ad3", dark: "#664787", rgb: "141, 99, 188" },
+    { accent: "#f97316", light: "#fba468", dark: "#b35310", rgb: "249, 115, 22" },
+    { accent: "#06b6d4", light: "#5dd0e3", dark: "#048399", rgb: "6, 182, 212" }
+  ];
+
   function applyTheme(idx) {
     currentThemeIdx = idx;
     localStorage.setItem("bst_theme_idx", idx);
     var t = vipThemes[idx - 1];
-    if (!t) { idx = 1; currentThemeIdx = 1; t = vipThemes[0]; }
-    if (!isDarkMode) return;
+    var ac = vipThemeAccents[idx - 1] || vipThemeAccents[0];
+    if (!t) { idx = 1; currentThemeIdx = 1; t = vipThemes[0]; ac = vipThemeAccents[0]; }
+
+    document.documentElement.style.setProperty('--accent', ac.accent);
+    document.documentElement.style.setProperty('--accent-light', ac.light);
+    document.documentElement.style.setProperty('--accent-dark', ac.dark);
+    document.documentElement.style.setProperty('--accent-rgb', ac.rgb);
+
+    if (!isDarkMode) {
+      document.documentElement.style.setProperty('--header-bg', t.header);
+      var themeIdxSpanLight = document.getElementById("theme-index");
+      if (themeIdxSpanLight) themeIdxSpanLight.textContent = idx;
+      return;
+    }
 
     document.documentElement.style.setProperty('--bg', t.bg);
     document.documentElement.style.setProperty('--panel-bg', t.panel);
@@ -91,8 +135,8 @@
       document.documentElement.style.removeProperty('--panel-bg');
       document.documentElement.style.removeProperty('--card-bg');
       document.documentElement.style.removeProperty('--btn-bg');
-      document.documentElement.style.removeProperty('--header-bg');
       document.documentElement.style.removeProperty('--footer-bg');
+      applyTheme(currentThemeIdx);
     }
     localStorage.setItem("bst_dark_mode", isDarkMode);
   }
@@ -128,7 +172,7 @@
      { title: "...", url: "https://...", views: 1000, online: 500, active: 200, imgUrl: "...", apkUrl: "https://github.com/Israrlab/Tool-hub/releases/download/Israr-lab-v.01/1-israr.tool.zone.scrolling.text.generator_1.0.0.apk" },
   */
   var originalItems = [
-    { title: "Israr Tool Zone Scrolling Text Generator – Live Line-by-Line Text Scroller & Video Maker", url: "https://isrartoolzone.blogspot.com/p/israr-tool-zone-scrolling-text.html", views: 17200, online: 8680, active: 6500, imgUrl: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhCW14ROXU61jmi2atQvSZUVzhnvbQ9QYn1YAgQeSZs-ywllzOZASUKhVbw7yS6YzOV56dlobneGchjw65H8PBWzMLUEHAMDH_1Wpvsza5wuIQM1XGC4BcuIX4QyNSClFk5hQJv4FDR2W2BGvT5nvtsipX1GBzG4rtTInVdE2HlpTXQ39CdEhi72danGgM/s1127/119569.png", apkUrl: "https://github.com/Israrlab/Tool-hub/releases/download/Israr-lab-v.01/1-israr.tool.zone.scrolling.text.generator_1.0.0.apk" },
+    { title: "Israr Tool Zone Scrolling Text Generator \u2013 Live Line-by-Line Text Scroller & Video Maker", url: "https://isrartoolzone.blogspot.com/p/israr-tool-zone-scrolling-text.html", views: 17200, online: 8680, active: 6500, imgUrl: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhCW14ROXU61jmi2atQvSZUVzhnvbQ9QYn1YAgQeSZs-ywllzOZASUKhVbw7yS6YzOV56dlobneGchjw65H8PBWzMLUEHAMDH_1Wpvsza5wuIQM1XGC4BcuIX4QyNSClFk5hQJv4FDR2W2BGvT5nvtsipX1GBzG4rtTInVdE2HlpTXQ39CdEhi72danGgM/s1127/119569.png", apkUrl: "https://github.com/Israrlab/Tool-hub/releases/download/Israr-lab-v.01/1-israr.tool.zone.scrolling.text.generator_1.0.0.apk" },
     { title: "Israr Tool Zone App Store", url: "https://isrartoolzone.blogspot.com/p/israr-tool-zone-app-store.html", views: 17200, online: 8680, active: 6500, imgUrl: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgprLW33dTNbEdTbqK89rQLCvDKfvckJ2jPaU_XrbBmNWqbPLWb1O0KrtlpjvzkJt1oER4L254Y22NKrDK_zyoN4fD02eHYx7QOLAsDS3tklmFOCoCRCjFEvEZvvlYV2h_UdEBab_bYpUpFZFnMkpGUSmhbY7PnJVjxhldx4kSavMfLH8x_cXin497dPOY/s1008/114016.png", apkUrl: "https://github.com/Israrlab/Tool-hub/releases/download/Israr-lab-v.01/2-Israr.Tool.Zone.App.Store_1.0.0.apk" },
     { title: "Israr Tool Zone - Multi HTML Viewer", url: "https://isrartoolzone.blogspot.com/p/israr-tool-zone-multi-html-viewer.html", views: 14200, online: 8680, active: 6200, imgUrl: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjAAOOkKlvYcxFrgIegjuqWjbvDko3iT6oUFDKcF-DUSnpUr_L5HVNmxl19VPpjNGZ70uT9puZz0tG4SQwVO5JU_fqQkG3hN7uGFHyaX2xZcdTXR4aRqs61Ds1joYnZj9oF_6W4X464Ct5MnV60GQuTO4Ok5MZwmfFEy4nZ4st654qB-bdmRCXmjxZR8ic/s1365/113094.png", apkUrl: "https://github.com/Israrlab/Tool-hub/releases/download/Israr-lab-v.01/3-Israr.Tool.Zone.-.Multi.HTML.Viewer_1.0.0.apk" },
     { title: "Israr Tool Zone - Quran Tarjuma PRO | Free Quran Translation & Tafseer Tool", url: "https://isrartoolzone.blogspot.com/p/israr-tool-zone-quran-tarjuma-pro-free.html", views: 14200, online: 8680, active: 6200, imgUrl: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEh3FqR6U4MzSEH7Z-CJM3AnaTbMThPdfhCVHkGAjTvpeSAvX8ikGoXhW2-CwCmlRDs9QTT0Fgq5NqlMokHI5mvAwwj1LXKcYkFfcwAdD0QRalNqBB4pq6Jy1Rs3VLztkeiRJJ86BcdvdwWfNn8xJc9sNn8JkrsxCW0e35kOzXatiU1OyO5_Gg7sjPBCd9g/s1365/112208.webp", apkUrl: "https://github.com/Israrlab/Tool-hub/releases/download/Israr-lab-v.01/4-Israr.Tool.Zone.-.Quran.Tarjuma.PRO_1.0.0.apk" },
@@ -272,7 +316,7 @@
 
   function renderSearchHistory() {
     if (!searchHistoryPopup) return;
-    searchHistoryPopup.innerHTML = '<div class="bst-search-history-heading">Recent Searches · ' + searchHistory.length + '/200</div>';
+    searchHistoryPopup.innerHTML = '<div class="bst-search-history-heading">Recent Searches \u00b7 ' + searchHistory.length + '/200</div>';
     if (!searchHistory.length) {
       var emptySearch = document.createElement("div");
       emptySearch.className = "bst-search-history-empty";
@@ -472,8 +516,8 @@
         var dateText = entry.date ? new Date(entry.date).toLocaleString() : "Date unavailable";
         row.innerHTML = '<div style="font-weight:700;color:var(--orange-light);"></div><div style="opacity:.9;"></div><div style="opacity:.65;font-size:11px;"></div>';
         row.children[0].textContent = entry.action || "Activity";
-        row.children[1].textContent = (entry.title || "Untitled card") + (entry.details ? " — " + entry.details : "");
-        row.children[2].textContent = dateText + (entry.url ? " · " + entry.url : "");
+        row.children[1].textContent = (entry.title || "Untitled card") + (entry.details ? " \u2014 " + entry.details : "");
+        row.children[2].textContent = dateText + (entry.url ? " \u00b7 " + entry.url : "");
         list.appendChild(row);
       });
     }
@@ -528,7 +572,7 @@
     img.onerror = function () {
       img.style.display = "none";
       if (contextType === "private" && !item.imgUrl && item.url) {
-        loading.textContent = "Loading website preview…";
+        loading.textContent = "Loading website preview\u2026";
         loading.style.display = "flex";
         var siteFrame = document.createElement("iframe");
         siteFrame.title = (item.title || "Website") + " live website preview";
@@ -542,7 +586,7 @@
           if (loading.parentNode) {
             var safeHost = item.url;
             try { safeHost = new URL(item.url).hostname; } catch (hostError) {}
-            loading.textContent = "Website preview unavailable · " + safeHost;
+            loading.textContent = "Website preview unavailable \u00b7 " + safeHost;
             loading.style.display = "flex";
           }
         }, 7000);
@@ -712,7 +756,7 @@
         var oldTitle = current.title;
         current.title = newTitle; current.url = newUrl; current.imgUrl = newImg;
         localStorage.setItem("bst_private_cards", JSON.stringify(privateCards));
-        logPrivateActivity("Private card edited", current, "Title: " + oldTitle + " → " + newTitle);
+        logPrivateActivity("Private card edited", current, "Title: " + oldTitle + " \u2192 " + newTitle);
         loadPrivateCardsGrid();
         alert("Private card update ho gaya!");
       });
@@ -803,20 +847,26 @@
 
     var link = document.createElement("a");
     link.className = "bst-image-title-overlay";
-    link.href = "#";
+    link.href = "javascript:void(0)";
+    link.setAttribute("role", "button");
     link.textContent = "Visit " + String.fromCharCode(8599);
     
-    link.addEventListener("click", function(e) {
-      e.preventDefault();
-      e.stopPropagation();
-      handleToolClick(item);
+    function openVisitForItem(e) {
+      if (e) {
+        if (typeof e.preventDefault === "function") e.preventDefault();
+        if (typeof e.stopPropagation === "function") e.stopPropagation();
+      }
+      if (link._bstVisitOpening) return;
+      link._bstVisitOpening = true;
+      setTimeout(function() { link._bstVisitOpening = false; }, 350);
+      try { handleToolClick(item); } catch (_) {}
       if (contextType === "private") {
         item.views = (Number(item.views) || 0) + 1;
         item.lastViewedAt = new Date().toISOString();
-        localStorage.setItem("bst_private_cards", JSON.stringify(privateCards));
+        try { localStorage.setItem("bst_private_cards", JSON.stringify(privateCards)); } catch (_) {}
         var viewCountEl = card.querySelector(".private-views-count");
         if (viewCountEl) viewCountEl.textContent = "Website Views: " + item.views;
-        logPrivateActivity("Website opened", item, "Views: " + item.views);
+        try { logPrivateActivity("Website opened", item, "Views: " + item.views); } catch (_) {}
       }
       currentVisitItem = item;
       switchView("visit");
@@ -824,23 +874,32 @@
         var hdr = document.querySelector(".bst-panel-header");
         if (hdr) hdr.scrollIntoView({ behavior: "smooth", block: "start" });
       } catch (err) {}
-    });
+    }
+
+    link.addEventListener("click", openVisitForItem);
 
     var apkLink = document.createElement("a");
     apkLink.className = "bst-apk-btn";
-    apkLink.href = "#";
+    apkLink.href = "javascript:void(0)";
+    apkLink.setAttribute("role", "button");
     apkLink.textContent = "APK";
-    apkLink.addEventListener("click", function(e) {
-      e.preventDefault();
-      e.stopPropagation();
-      handleToolClick(item);
+    function openApkForItem(e) {
+      if (e) {
+        if (typeof e.preventDefault === "function") e.preventDefault();
+        if (typeof e.stopPropagation === "function") e.stopPropagation();
+      }
+      if (apkLink._bstApkOpening) return;
+      apkLink._bstApkOpening = true;
+      setTimeout(function() { apkLink._bstApkOpening = false; }, 350);
+      try { handleToolClick(item); } catch (_) {}
       currentApkItem = item;
       switchView("apkstore");
       try {
         var hdr = document.querySelector(".bst-panel-header");
         if (hdr) hdr.scrollIntoView({ behavior: "smooth", block: "start" });
       } catch (err) {}
-    });
+    }
+    apkLink.addEventListener("click", openApkForItem);
 
     actionRow.appendChild(link);
     actionRow.appendChild(apkLink);
@@ -1303,11 +1362,11 @@
       '<h4 style="margin:0;">Security Verification</h4>' +
       '<p style="font-size:12px;color:var(--muted);margin:0;">Dono jawab sahi bharein. Galat jawab par dono challenge badal jayenge.</p>' +
       '<div id="cap-challenge" style="font-size:20px;letter-spacing:2px;font-weight:900;color:var(--orange-light);background:rgba(0,0,0,.3);padding:12px;border-radius:8px;user-select:none;"></div>' +
-      '<div style="position:relative;"><input type="text" id="cap-text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Captcha yahan bharein" style="width:100%;padding:11px 38px 11px 10px;border-radius:7px;border:1px solid var(--border);background:var(--bg);color:var(--text);text-align:center;outline:none;box-sizing:border-box;"/><span id="tick-1" style="position:absolute;right:12px;top:9px;color:#00e676;display:none;font-weight:bold;font-size:20px;">✓</span></div>' +
+      '<div style="position:relative;"><input type="text" id="cap-text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Captcha yahan bharein" style="width:100%;padding:11px 38px 11px 10px;border-radius:7px;border:1px solid var(--border);background:var(--bg);color:var(--text);text-align:center;outline:none;box-sizing:border-box;"/><span id="tick-1" style="position:absolute;right:12px;top:9px;color:#00e676;display:none;font-weight:bold;font-size:20px;">\u2713</span></div>' +
       '<div id="math-challenge" style="font-size:18px;font-weight:800;color:var(--orange-light);background:rgba(0,0,0,.3);padding:10px;border-radius:8px;"></div>' +
-      '<div style="position:relative;"><input type="number" id="cap-math" inputmode="numeric" placeholder="Math answer" style="width:100%;padding:11px 38px 11px 10px;border-radius:7px;border:1px solid var(--border);background:var(--bg);color:var(--text);text-align:center;outline:none;box-sizing:border-box;"/><span id="tick-2" style="position:absolute;right:12px;top:9px;color:#00e676;display:none;font-weight:bold;font-size:20px;">✓</span></div>' +
+      '<div style="position:relative;"><input type="number" id="cap-math" inputmode="numeric" placeholder="Math answer" style="width:100%;padding:11px 38px 11px 10px;border-radius:7px;border:1px solid var(--border);background:var(--bg);color:var(--text);text-align:center;outline:none;box-sizing:border-box;"/><span id="tick-2" style="position:absolute;right:12px;top:9px;color:#00e676;display:none;font-weight:bold;font-size:20px;">\u2713</span></div>' +
       '<div id="cap-error" style="display:none;color:#ff5364;font-size:12px;font-weight:700;">Wrong answer. New CAPTCHA generated.</div>' +
-      '<div id="success-msg" style="display:none;color:#00e676;font-size:12px;font-weight:700;">✓ Verification Successful!</div>' +
+      '<div id="success-msg" style="display:none;color:#00e676;font-size:12px;font-weight:700;">\u2713 Verification Successful!</div>' +
       '<button class="bst-sub-btn" id="verify-captcha">Verify</button>' +
       '<button class="bst-sub-btn danger" id="cancel-captcha" style="background:#4a5568;">Cancel</button>';
     modalBg.appendChild(modalBox); document.body.appendChild(modalBg);
@@ -1319,9 +1378,9 @@
       captchaText='';
       for(var i=0;i<9;i++) captchaText += chars[Math.floor(Math.random()*chars.length)];
       var a=Math.floor(Math.random()*12)+3, b=Math.floor(Math.random()*9)+1;
-      var ops=['+','−','×'], op=ops[Math.floor(Math.random()*ops.length)];
-      if(op==='−' && b>a){var temp=a;a=b;b=temp;}
-      mathAnswer=op==='+'?a+b:(op==='−'?a-b:a*b);
+      var ops=['+','\u2212','\u00d7'], op=ops[Math.floor(Math.random()*ops.length)];
+      if(op==='\u2212' && b>a){var temp=a;a=b;b=temp;}
+      mathAnswer=op==='+'?a+b:(op==='\u2212'?a-b:a*b);
       modalBox.querySelector('#cap-challenge').textContent=captchaText;
       modalBox.querySelector('#math-challenge').textContent='Solve: '+a+' '+op+' '+b+' = ?';
       textInput.value=''; mathInput.value=''; tick1.style.display='none'; tick2.style.display='none';
@@ -1405,7 +1464,9 @@
     pagination.innerHTML = "";
     var previous = document.createElement("button");
     previous.type = "button";
-    previous.textContent = "Previous";
+    previous.className = "bst-pag-nav";
+    previous.textContent = "Prev";
+    previous.title = "Previous";
     previous.disabled = currentPage <= 1;
 
     previous.addEventListener("click", function () {
@@ -1415,7 +1476,20 @@
     });
     pagination.appendChild(previous);
 
-    for (var i = 1; i <= totalPages; i++) {
+    // Single-line sliding window: shows up to 7 page buttons, shifts forward smoothly before the last visible button
+    var maxVisible = 7;
+    var startPage = 1;
+    var endPage = totalPages;
+    if (totalPages > maxVisible) {
+      startPage = Math.max(1, currentPage - (maxVisible - 3));
+      endPage = startPage + maxVisible - 1;
+      if (endPage > totalPages) {
+        endPage = totalPages;
+        startPage = Math.max(1, endPage - maxVisible + 1);
+      }
+    }
+
+    for (var i = startPage; i <= endPage; i++) {
       var pageButton = document.createElement("button");
       pageButton.type = "button";
       pageButton.textContent = String(i);
@@ -1437,6 +1511,7 @@
 
     var next = document.createElement("button");
     next.type = "button";
+    next.className = "bst-pag-nav";
     next.textContent = "Next";
     next.disabled = currentPage >= totalPages;
 
@@ -1476,9 +1551,11 @@
 
   function buildAppUrl(view) {
     var v = view || "home";
-    var newUrl = window.location.pathname + "?view=" + encodeURIComponent(v) + "&page=" + (currentPage || 1);
-    if (searchQuery) newUrl += "&q=" + encodeURIComponent(searchQuery);
-    return newUrl;
+    var base = window.location.pathname + (window.location.search || "");
+    if (v === "home" && (currentPage || 1) === 1 && !searchQuery) return base;
+    var hashPart = "#bst_view=" + encodeURIComponent(v) + "&bst_page=" + (currentPage || 1);
+    if (searchQuery) hashPart += "&bst_q=" + encodeURIComponent(searchQuery);
+    return base + hashPart;
   }
 
   function updateURLState(view, usePush) {
@@ -1495,7 +1572,7 @@
 
   /* Mobile / browser Back: APK (aur doosre pages) se home/cards pe, site se bahar nahi */
   window.addEventListener("popstate", function(e) {
-    // Agar APK pe the aur trap active tha → seedha Home
+    // Agar APK pe the aur trap active tha \u2192 seedha Home
     if (currentAppView === "apkstore" || currentAppView === "visit" || (e.state && e.state.bstAppTrap) || bstIframeTrapOn) {
       try { window.bstForceHome(); } catch (err) {
         currentAppView = "home";
@@ -1542,14 +1619,14 @@
     var actions = document.createElement("div");
     actions.style.cssText = "display:flex;gap:8px;margin-bottom:12px;width:100%;";
     var markLabel = isActivityMarkMode ? "Confirm Delete" : "Mark";
-    var markBg = isActivityMarkMode ? "#e53e3e" : "linear-gradient(120deg,#ff5e00,#ffad33)";
+    var markBg = isActivityMarkMode ? "#e53e3e" : "var(--header-bg)";
     actions.innerHTML =
-      '<button type="button" id="activity-list-back" style="flex:1;min-width:0;padding:10px 6px;border:none;border-radius:9px;cursor:pointer;font-size:12px;font-weight:800;color:#fff;background:var(--btn-bg);border:1px solid var(--border);">← Back</button>' +
+      '<button type="button" id="activity-list-back" style="flex:1;min-width:0;padding:10px 6px;border:none;border-radius:9px;cursor:pointer;font-size:12px;font-weight:800;color:#fff;background:var(--btn-bg);border:1px solid var(--border);">\u2190 Back</button>' +
       '<button type="button" id="activity-list-mark" style="flex:1;min-width:0;padding:10px 6px;border:none;border-radius:9px;cursor:pointer;font-size:12px;font-weight:800;color:#fff;background:' + markBg + ';">' + markLabel + '</button>' +
       '<button type="button" id="activity-list-alldel" style="flex:1;min-width:0;padding:10px 6px;border:none;border-radius:9px;cursor:pointer;font-size:12px;font-weight:800;color:#fff;background:linear-gradient(120deg,#e53e3e,#c53030);">All Delete</button>';
     wrap.appendChild(actions);
 
-    /* Scroll list – ~4-5 boxes visible */
+    /* Scroll list \u2013 ~4-5 boxes visible */
     var list = document.createElement("div");
     list.style.cssText = "display:flex;flex-direction:column;gap:8px;max-height:280px;overflow-y:auto;padding-right:4px;overscroll-behavior:contain;";
 
@@ -1557,7 +1634,7 @@
       var empty = document.createElement("div");
       empty.className = "bst-empty";
       empty.style.padding = "24px 10px";
-      empty.textContent = "No activity yet. Visit ya APK click karo – yahan record dikhega.";
+      empty.textContent = "No activity yet. Visit ya APK click karo \u2013 yahan record dikhega.";
       list.appendChild(empty);
     } else {
       items.forEach(function(item) {
@@ -1667,7 +1744,7 @@
     var startIndex = (currentPage - 1) * itemsPerPage;
     var pageItems = filteredItems.slice(startIndex, startIndex + itemsPerPage);
 
-    /* Hide old activity toolbar – new list has its own buttons */
+    /* Hide old activity toolbar \u2013 new list has its own buttons */
     if (activityToolbar) activityToolbar.classList.remove("visible");
 
     if (currentSort === "activity") {
@@ -1701,7 +1778,7 @@
 
     var firstItem = totalItems === 0 ? 0 : startIndex + 1;
     var lastItem = Math.min(startIndex + itemsPerPage, totalItems);
-    resultsInfo.textContent = "Showing " + firstItem + "–" + lastItem + " of " + totalItems + " tools";
+    resultsInfo.textContent = "Showing " + firstItem + "\u2013" + lastItem + " of " + totalItems + " tools";
     renderPagination(totalPages);
     pageInfo.textContent = "Page " + currentPage + " of " + totalPages;
   }
@@ -1791,12 +1868,28 @@
     var progPct = document.getElementById("visit-progress-pct");
     var progLabel = document.getElementById("visit-progress-label");
     var progTrack = document.getElementById("visit-progress-track");
+    var wrapEl = document.getElementById("visit-iframe-wrap");
+    function syncVisitPreviewHeight() {
+      if (!wrapEl) return;
+      var topOffset = wrapEl.getBoundingClientRect().top;
+      var available = Math.floor(window.innerHeight - Math.max(0, topOffset));
+      var finalH = Math.max(550, available);
+      wrapEl.style.minHeight = "550px";
+      wrapEl.style.height = finalH + "px";
+    }
+    syncVisitPreviewHeight();
+    if (!window._visitResizeBound) {
+      window._visitResizeBound = true;
+      window.addEventListener("resize", function () {
+        if (document.body.classList.contains("visit-view-open")) syncVisitPreviewHeight();
+      });
+    }
     var url = (item.url && String(item.url).trim()) ? String(item.url).trim() : "";
 
     if (infoPanel) infoPanel.style.display = "none";
     if (fallback) fallback.style.display = "none";
 
-    // Theme: Dark Mode On → dark progress; Off → white/safe screen
+    // Theme: Dark Mode On \u2192 dark progress; Off \u2192 white/safe screen
     var isDark = true;
     try {
       // App ka official flag (default dark on unless "false")
@@ -1810,21 +1903,23 @@
     }
 
     if (progOverlay) {
+      var curAccent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#e95a00";
+      var curAccentLight = getComputedStyle(document.documentElement).getPropertyValue("--accent-light").trim() || "#f19459";
       if (isDark) {
         progOverlay.style.background = "rgba(9,13,22,0.96)";
-        if (progLabel) progLabel.style.color = "#ffb347";
-        if (progPct) progPct.style.color = "#ffb347";
+        if (progLabel) progLabel.style.color = curAccentLight;
+        if (progPct) progPct.style.color = curAccentLight;
         if (progTrack) {
           progTrack.style.background = "rgba(255,255,255,0.1)";
-          progTrack.style.borderColor = "rgba(255,147,40,0.35)";
+          progTrack.style.borderColor = curAccentLight;
         }
       } else {
         progOverlay.style.background = "#ffffff";
-        if (progLabel) progLabel.style.color = "#e65100";
-        if (progPct) progPct.style.color = "#e65100";
+        if (progLabel) progLabel.style.color = curAccent;
+        if (progPct) progPct.style.color = curAccent;
         if (progTrack) {
           progTrack.style.background = "rgba(0,0,0,0.08)";
-          progTrack.style.borderColor = "rgba(255,147,40,0.4)";
+          progTrack.style.borderColor = curAccent;
         }
       }
     }
@@ -1854,7 +1949,7 @@
       if (progBar) progBar.style.width = "2%";
       if (progPct) progPct.textContent = "2%";
       var pct = 2;
-      // Fast progress – website ke load ke hisaab se, der tak nahi
+      // Fast progress \u2013 website ke load ke hisaab se, der tak nahi
       window._visitProgTimer = setInterval(function () {
         if (pct >= 88) return;
         var step = pct < 30 ? 5 : (pct < 55 ? 3 : (pct < 75 ? 2 : 1));
@@ -1864,12 +1959,12 @@
       }, 80);
     }
 
-    // Load complete → 100%, phir ~1s pehle feel: turant 100% + 350ms me hide (site jaldi dikhe)
+    // Load complete \u2192 100%, phir ~1s pehle feel: turant 100% + 350ms me hide (site jaldi dikhe)
     function finishProgressThen(cb) {
       if (window._visitProgTimer) { clearInterval(window._visitProgTimer); window._visitProgTimer = null; }
       if (progBar) progBar.style.width = "100%";
       if (progPct) progPct.textContent = "100%";
-      // 1 second se pehle hata do – short delay only so % 100 dikhe
+      // 1 second se pehle hata do \u2013 short delay only so % 100 dikhe
       window._visitHideTimer = setTimeout(function () {
         hideProgress();
         if (typeof cb === "function") cb();
@@ -1884,48 +1979,54 @@
         var loadOk = false;
         showProgress();
 
+        window._visitClosing = false;
         iframe.onload = function () {
+          if (window._visitClosing) { hideProgress(); return; }
           loadOk = true;
           finishProgressThen(function () {
+            if (window._visitClosing) return;
             try {
               var doc = iframe.contentDocument || (iframe.contentWindow && iframe.contentWindow.document);
-              if (doc && doc.URL === "about:blank") {
-                if (fallback) fallback.style.display = "block";
+              if (!doc || doc.URL === "about:blank") {
+                return;
               }
             } catch (err) {}
           });
         };
         iframe.onerror = function () {
-          finishProgressThen(function () {
-            if (fallback) fallback.style.display = "block";
-          });
+          if (fallback) fallback.style.display = "none";
+          finishProgressThen(function () {});
         };
         // Light mode: iframe area white so site colors natural
         try {
           iframe.style.background = isDark ? "#0b0f16" : "#ffffff";
         } catch (eBg) {}
-        iframe.src = url;
-
-        // Max wait – agar jaldi load ho gaya to onload pe pehle hide
-        window._visitLoadTimer = setTimeout(function () {
-          if (loadOk) return;
+        if (url.indexOf("israr-tool-zone-app-store.html") !== -1) {
           try {
-            var showFb = false;
-            try {
-              var doc2 = iframe.contentDocument;
-              if (doc2 && (!doc2.body || !doc2.body.innerHTML || doc2.URL === "about:blank")) {
-                showFb = true;
-              }
-            } catch (eCross) {
-              loadOk = true;
+            var tpl = (window.parent && window.parent.document) ? window.parent.document.getElementById("builderCode") : null;
+            if (tpl && tpl.innerHTML) {
+              var cleanHtml = tpl.innerHTML.replace(/bstArmBackTrap\s*\(\s*\)/g, "false");
+              iframe.removeAttribute("src");
+              iframe.srcdoc = cleanHtml;
+            } else {
+              iframe.src = url;
             }
-            finishProgressThen(function () {
-              if (showFb && fallback) fallback.style.display = "block";
-            });
-          } catch (e) {
-            hideProgress();
+          } catch (eAppStore) {
+            iframe.src = url;
           }
-        }, 6000);
+        } else {
+          iframe.removeAttribute("srcdoc");
+          iframe.src = url;
+        }
+
+        // Max wait - agar jaldi load ho gaya to onload pe pehle hide; kabhi false fallback na dikhaye
+        window._visitLoadTimer = setTimeout(function () {
+          if (window._visitClosing) { hideProgress(); return; }
+          if (fallback) fallback.style.display = "none";
+          finishProgressThen(function () {
+            if (fallback) fallback.style.display = "none";
+          });
+        }, 4500);
       } else {
         iframe.src = "about:blank";
         hideProgress();
@@ -1939,7 +2040,7 @@
     var name = (item && item.title) ? item.title : "Israr Tool Zone Tool";
     var url = (item && item.url) ? item.url : "";
     return (
-      "<p><strong>" + name + "</strong> Israr Tool Zone App Store ke free online tools me se ek hai. Is tool ko aap browser me bilkul free use kar sakte ho — koi signup, login ya payment ki zarurat nahi.</p>" +
+      "<p><strong>" + name + "</strong> Israr Tool Zone App Store ke free online tools me se ek hai. Is tool ko aap browser me bilkul free use kar sakte ho \u2014 koi signup, login ya payment ki zarurat nahi.</p>" +
       "<p>Israr Tool Zone ka goal simple hai: daily digital kaam (Blogger, SEO, HTML, study, verification, content writing) ke liye useful tools ek clean mobile-first interface me dena. Har tool fast load hota hai, mobile pe smooth chalta hai, aur focus mode me kaam asaan rehta hai.</p>" +
       "<p>Is page se aap tool ka web version dekh rahe ho. <strong>Open Browser</strong> se full site alag tab me khulegi, <strong>URL Copy</strong> se link clipboard pe copy ho jayega, aur <strong>Back</strong> se App Store ke cards pe wapas aa sakte ho.</p>" +
       "<p>Official tools sirf Israr Tool Zone / related pages se use karein taaki safe aur updated features milte rahein. Offline ke liye APK option bhi cards pe available hai jahan link add kiya gaya ho.</p>" +
@@ -1948,7 +2049,11 @@
   }
 
   function renderApkStoreView() {
-    // Arm back trap – system Back pe Home (cards)
+    try {
+      if (viewHome) { viewHome.classList.remove("active"); viewHome.style.display = "none"; }
+      if (viewApkStore) { viewApkStore.classList.add("active"); viewApkStore.style.display = "block"; }
+    } catch (_) {}
+    // Arm back trap \u2013 system Back pe Home (cards)
     try {
       if (typeof window.bstArmBackTrap === "function") window.bstArmBackTrap();
       else if (window.parent && window.parent !== window && typeof window.parent.bstPushAppTrap === "function") {
@@ -1970,16 +2075,56 @@
       ? String(item.apkUrl).trim()
       : "";
 
-    /* Download APK – progress bar 1→99% in 10s, then redirect to apkUrl */
+    /* Download APK: 10s progress bar on first click; instant download if already completed for this URL */
     var progressWrap = document.getElementById("apk-progress-wrap");
     var progressBar = document.getElementById("apk-progress-bar");
     var progressPct = document.getElementById("apk-progress-pct");
     var shortTitle = document.getElementById("apk-short-title");
     if (shortTitle) shortTitle.textContent = (item.title || "This tool") + " APK";
 
+    if (!window._apkCompletedUrls) {
+      try {
+        window._apkCompletedUrls = JSON.parse(sessionStorage.getItem("bst_apk_completed_urls") || "[]");
+      } catch (e0) {
+        window._apkCompletedUrls = [];
+      }
+      if (!Array.isArray(window._apkCompletedUrls)) window._apkCompletedUrls = [];
+    }
+
+    function markApkCompleted(u) {
+      if (!u) return;
+      if (window._apkCompletedUrls.indexOf(u) === -1) {
+        window._apkCompletedUrls.push(u);
+        try {
+          sessionStorage.setItem("bst_apk_completed_urls", JSON.stringify(window._apkCompletedUrls));
+        } catch (e1) {}
+      }
+    }
+
+    function hasApkCompleted(u) {
+      return !!(u && window._apkCompletedUrls && window._apkCompletedUrls.indexOf(u) !== -1);
+    }
+
+    function triggerApkDownload(u) {
+      markApkCompleted(u);
+      try {
+        var a = document.createElement("a");
+        a.href = u;
+        a.setAttribute("download", "");
+        a.setAttribute("target", "_blank");
+        a.rel = "noopener noreferrer";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      } catch (eA) {}
+      try {
+        window.location.href = u;
+      } catch (eL) {}
+    }
+
     if (downloadBtn) {
       if (apkDownloadTimer) { clearInterval(apkDownloadTimer); apkDownloadTimer = null; }
-      downloadBtn.href = "#";
+      downloadBtn.href = "javascript:void(0)";
       downloadBtn.removeAttribute("target");
       downloadBtn.style.opacity = "1";
       downloadBtn.style.pointerEvents = "auto";
@@ -1997,7 +2142,14 @@
         }
         if (apkDownloadTimer) return;
 
-        // Button text stays same – only progress bar runs
+        // Agar is tool ke liye 10s timer pehle poora ho chuka hai to dobara timer nahi chalega - turant download!
+        if (hasApkCompleted(apkHref)) {
+          if (progressWrap) progressWrap.style.display = "none";
+          triggerApkDownload(apkHref);
+          return;
+        }
+
+        // Pehli baar: 10 seconds progress bar (1 -> 99% ~100ms step, phir 100% aur download)
         downloadBtn.style.pointerEvents = "none";
         downloadBtn.style.opacity = "0.85";
         if (progressWrap) progressWrap.style.display = "block";
@@ -2006,7 +2158,6 @@
         if (progressBar) progressBar.style.width = "1%";
         if (progressPct) progressPct.textContent = "1%";
 
-        // 10 seconds: 1 → 99 (about every ~101ms)
         apkDownloadTimer = setInterval(function() {
           pct += 1;
           if (pct >= 99) {
@@ -2015,17 +2166,19 @@
             if (progressPct) progressPct.textContent = "99%";
             clearInterval(apkDownloadTimer);
             apkDownloadTimer = null;
-            // brief full then redirect
             setTimeout(function() {
               if (progressBar) progressBar.style.width = "100%";
               if (progressPct) progressPct.textContent = "100%";
-              window.location.href = apkHref;
+              downloadBtn.style.pointerEvents = "auto";
+              downloadBtn.style.opacity = "1";
+              markApkCompleted(apkHref);
+              triggerApkDownload(apkHref);
             }, 200);
             return;
           }
           if (progressBar) progressBar.style.width = pct + "%";
           if (progressPct) progressPct.textContent = pct + "%";
-        }, 100); // ~10s for 1→99
+        }, 100);
       };
     }
 
@@ -2039,7 +2192,7 @@
       };
     }
 
-    /* Share – system share sheet: APK details + real host page link (not about:srcdoc) */
+    /* Share \u2013 system share sheet: APK details + real host page link (not about:srcdoc) */
     if (shareBtn) {
       shareBtn.onclick = function(e) {
         e.preventDefault();
@@ -2065,13 +2218,13 @@
             pageUrl = can.href.split("?")[0].split("#")[0];
           }
         }
-        // Last fallback – main site
+        // Last fallback \u2013 main site
         if (!pageUrl || pageUrl.indexOf("about:") === 0 || pageUrl.indexOf("srcdoc") !== -1) {
           pageUrl = "https://isrartoolzone.blogspot.com/";
         }
 
         var toolName = (item.title || "Israr Tool Zone Tool").replace(/&#8211;|&#x2013;|&ndash;|\u2013/gi, "-").replace(/&#8212;|&#x2014;|&mdash;|\u2014/gi, "-");
-        // Clean title – koi HTML entity nahi
+        // Clean title \u2013 koi HTML entity nahi
         var shareTitle = "Israr Tool Zone App Store - " + toolName;
 
         // Pehle app ki information, niche usi website ka link
@@ -2105,7 +2258,7 @@
             });
           });
         } else {
-          // No Web Share API → WhatsApp direct (no alert popup)
+          // No Web Share API \u2192 WhatsApp direct (no alert popup)
           openWhatsApp();
         }
       };
@@ -2117,46 +2270,15 @@
   function switchView(viewName, fromPopstate) {
     viewName = viewName || "home";
 
-    /* History FIRST – taaki render error pe bhi Back kaam kare */
-    if (!fromPopstate) {
-      if (viewName === "apkstore" || viewName === "visit" || viewName === "saved" || viewName === "history" ||
-          viewName === "private" || viewName === "lock" || viewName === "category") {
-        // Naya page → push (mobile Back se home/cards pe aayega)
-        if (currentAppView !== viewName) {
-          updateURLState(viewName, true);
-        } else {
-          updateURLState(viewName, false);
-        }
-        /* Arm back trap – system Back pe Home (cards) */
-        if (viewName === "apkstore" || viewName === "visit") {
-          try {
-            if (typeof window.bstArmBackTrap === "function") window.bstArmBackTrap();
-            else if (window.parent && window.parent !== window && typeof window.parent.bstPushAppTrap === "function") {
-              window.parent.bstPushAppTrap();
-            }
-          } catch (err) {}
-        }
-      } else {
-        // home
-        updateURLState("home", false);
-        try {
-          if (window.parent && window.parent !== window && typeof window.parent.bstClearAppTrap === "function") {
-            window.parent.bstClearAppTrap();
-          }
-        } catch (err) {}
-      }
-    } else {
-      currentAppView = viewName;
-    }
+    currentAppView = viewName;
 
-    viewHome.classList.remove("active");
-    viewSaved.classList.remove("active");
-    viewHistory.classList.remove("active");
-    viewPrivate.classList.remove("active");
-    viewLock.classList.remove("active");
-    viewCategory.classList.remove("active");
-    if (viewApkStore) viewApkStore.classList.remove("active");
-    if (viewVisit) viewVisit.classList.remove("active");
+    [viewHome, viewSaved, viewHistory, viewPrivate, viewLock, viewCategory, viewApkStore, viewVisit].forEach(function(vEl) {
+      if (vEl) {
+        vEl.classList.remove("active");
+        vEl.style.display = "none";
+      }
+    });
+    document.body.classList.toggle("visit-view-open", viewName === "visit");
 
     var vipActions = document.querySelector(".bst-vip-actions");
     var dualBar = document.querySelector(".bst-dual-bar");
@@ -2172,28 +2294,36 @@
 
     try {
       if (viewName === "saved") {
-        viewSaved.classList.add("active");
+        viewSaved.classList.add("active"); viewSaved.style.display = "block";
         renderSavedView();
       } else if (viewName === "history") {
-        viewHistory.classList.add("active");
+        viewHistory.classList.add("active"); viewHistory.style.display = "block";
         renderHistoryView();
       } else if (viewName === "private") {
-        viewPrivate.classList.add("active");
+        viewPrivate.classList.add("active"); viewPrivate.style.display = "block";
         renderPrivateView();
       } else if (viewName === "lock") {
-        viewLock.classList.add("active");
+        viewLock.classList.add("active"); viewLock.style.display = "block";
         renderLockView();
       } else if (viewName === "category") {
-        viewCategory.classList.add("active");
+        viewCategory.classList.add("active"); viewCategory.style.display = "block";
         renderCategoryView();
       } else if (viewName === "apkstore") {
-        if (viewApkStore) viewApkStore.classList.add("active");
+        if (viewApkStore) { viewApkStore.classList.add("active"); viewApkStore.style.display = "block"; }
         renderApkStoreView();
       } else if (viewName === "visit") {
-        if (viewVisit) viewVisit.classList.add("active");
+        if (viewVisit) {
+          viewVisit.classList.add("active");
+          viewVisit.style.display = "flex";
+        }
+        try { if (typeof window.bstArmBackTrap === "function") window.bstArmBackTrap(); } catch (_) {}
         renderVisitView();
+        requestAnimationFrame(function() { window.dispatchEvent(new Event("resize")); });
       } else {
+        if (viewVisit) { viewVisit.classList.remove("active"); viewVisit.style.setProperty("display", "none", "important"); }
+        if (viewApkStore) { viewApkStore.classList.remove("active"); viewApkStore.style.setProperty("display", "none", "important"); }
         viewHome.classList.add("active");
+        viewHome.style.setProperty("display", "block", "important");
         renderPage();
       }
     } catch (err) {
@@ -2249,9 +2379,21 @@
 
   var visitBackBtn = document.getElementById("visit-back-btn");
   if (visitBackBtn) visitBackBtn.addEventListener("click", function() {
+    window._visitClosing = true;
     try {
+      if (window._visitLoadTimer) { clearTimeout(window._visitLoadTimer); window._visitLoadTimer = null; }
+      if (window._visitProgTimer) { clearInterval(window._visitProgTimer); window._visitProgTimer = null; }
+      if (window._visitHideTimer) { clearTimeout(window._visitHideTimer); window._visitHideTimer = null; }
+      var fb = document.getElementById("visit-iframe-fallback");
+      if (fb) fb.style.display = "none";
+      var po = document.getElementById("visit-progress-overlay");
+      if (po) po.style.display = "none";
       var iframe = document.getElementById("visit-iframe");
-      if (iframe) iframe.src = "about:blank";
+      if (iframe) {
+        iframe.onload = null;
+        iframe.onerror = null;
+        iframe.src = "about:blank";
+      }
     } catch (e) {}
     try {
       if (typeof window.bstForceHome === "function") window.bstForceHome();
@@ -2259,6 +2401,7 @@
     } catch (err) {
       switchView("home");
     }
+    setTimeout(function() { window._visitClosing = false; }, 200);
   });
 
   var visitCopyBtn = document.getElementById("visit-copy-url-btn");
@@ -2673,7 +2816,7 @@
   applyDarkMode();
   applyTheme(currentThemeIdx);
   updateBadges();
-  // Home state seed – APK open hone pe iske upar push hoga
+  // Home state seed \u2013 APK open hone pe iske upar push hoga
   try {
     window.history.replaceState({ view: "home", bstApp: true }, "", buildAppUrl("home"));
   } catch (e) {}
@@ -2685,8 +2828,30 @@
     try { renderPage(); } catch (e) {}
   }
 
-  /* ===== Strong Back Trap: 1 entry only. Home pe Back = turant site se bahar ===== */
+  /* ===== Single-Back-To-Home Trap (Visit/APK -> Home cards on FIRST Back tap) ===== */
   var bstIframeTrapOn = false;
+
+  function applyHomeCardsImmediately() {
+    currentAppView = "home";
+    try { document.body.classList.remove("visit-view-open"); } catch (_) {}
+    try {
+      var vv = document.getElementById("view-visit");
+      if (vv) { vv.classList.remove("active"); vv.style.setProperty("display", "none", "important"); }
+      var va = document.getElementById("view-apk-store");
+      if (va) { va.classList.remove("active"); va.style.setProperty("display", "none", "important"); }
+      var vh = document.getElementById("view-home");
+      if (vh) { vh.classList.add("active"); vh.style.setProperty("display", "block", "important"); }
+      var gr = document.getElementById("bst-grid");
+      if (gr) { gr.style.display = ""; gr.style.gridTemplateColumns = ""; gr.style.gridTemplateRows = ""; }
+      var vipA = document.querySelector(".bst-vip-actions");
+      if (vipA) vipA.style.display = "";
+      var dualB = document.querySelector(".bst-dual-bar");
+      if (dualB) dualB.style.display = "";
+      var mf = document.getElementById("main-footer");
+      if (mf) mf.style.display = "block";
+      try { renderPage(); } catch (_) {}
+    } catch (_) {}
+  }
 
   window.bstDisarmBackTrap = function () {
     bstIframeTrapOn = false;
@@ -2695,53 +2860,64 @@
         window.parent.bstClearAppTrap();
       }
     } catch (e) {}
-    // Hash hatao bina extra history entry ke
     try {
-      var tw = window.top || window.parent;
-      if (tw && tw.location && String(tw.location.hash || "") === "#apk") {
-        var clean = tw.location.pathname + (tw.location.search || "");
-        tw.history.replaceState({ view: "home", bstApp: true }, "", clean);
-      }
+      var base = window.location.pathname + (window.location.search || "");
+      window.history.replaceState({ view: "home", bstApp: true }, "", base);
     } catch (e2) {}
   };
 
   window.bstForceHome = function () {
+    window._visitClosing = true;
     try {
+      if (window._visitLoadTimer) { clearTimeout(window._visitLoadTimer); window._visitLoadTimer = null; }
+      if (window._visitProgTimer) { clearInterval(window._visitProgTimer); window._visitProgTimer = null; }
+      if (window._visitHideTimer) { clearTimeout(window._visitHideTimer); window._visitHideTimer = null; }
+      var fb0 = document.getElementById("visit-iframe-fallback");
+      if (fb0) fb0.style.display = "none";
+      var po0 = document.getElementById("visit-progress-overlay");
+      if (po0) po0.style.display = "none";
       try {
         var iframe = document.getElementById("visit-iframe");
-        if (iframe) iframe.src = "about:blank";
+        if (iframe) {
+          iframe.onload = null;
+          iframe.onerror = null;
+          try { iframe.removeAttribute("srcdoc"); } catch (_) {}
+          iframe.src = "about:blank";
+        }
       } catch (e0) {}
-      window.bstDisarmBackTrap();
-      currentAppView = "home";
-      switchView("home", true);
+      bstIframeTrapOn = false;
+      try {
+        if (window.parent && window.parent !== window && typeof window.parent.bstClearAppTrap === "function") {
+          window.parent.bstClearAppTrap();
+        }
+      } catch (_) {}
+      applyHomeCardsImmediately();
     } catch (err) {
-      try { console.error("bstForceHome error", err); } catch (_) {}
+      applyHomeCardsImmediately();
     }
   };
 
   window.addEventListener("message", function (e) {
-    if (!e.data || e.data.type !== "bst-go-home") return;
+    if (!e || !e.data || e.data.type !== "bst-go-home") return;
     window.bstForceHome();
   });
 
-  /* Sirf EK history entry – double push nahi */
+  window.addEventListener("popstate", function () {
+    if (bstIframeTrapOn || currentAppView === "visit" || currentAppView === "apkstore") {
+      window.bstForceHome();
+    }
+  });
+
   window.bstArmBackTrap = function () {
     if (bstIframeTrapOn) return;
     bstIframeTrapOn = true;
     try {
-      var tw = window.top || window.parent;
-      if (tw && tw.history) {
-        // Agar pehle se #apk hai to naya push mat karo
-        if (String(tw.location.hash || "") === "#apk") return;
-        var base = tw.location.pathname + (tw.location.search || "");
-        tw.history.pushState({ bstAppTrap: true, bstView: "sub" }, "", base + "#apk");
-      }
-    } catch (e2) {}
-    // Parent flag only (extra push nahi)
+      var base = window.location.pathname + (window.location.search || "");
+      window.history.pushState({ bstSubTrap: true }, "", base + "#visit");
+    } catch (e0) {}
     try {
-      if (window.parent && window.parent !== window && typeof window.parent.bstPushAppTrap === "function") {
-        // parent may push - but parent fn is once-only via bstTrapActive
-        window.parent.bstPushAppTrap();
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: "bst-subview-open" }, "*");
       }
     } catch (e1) {}
   };
@@ -2750,16 +2926,324 @@
     var twListen = window.top || window.parent;
     if (twListen && twListen !== window && !twListen._bstApkTrapBound) {
       twListen._bstApkTrapBound = true;
-      twListen.addEventListener("popstate", function (e) {
-        var onSub = (currentAppView === "apkstore" || currentAppView === "visit");
-        var isTrap = (e.state && e.state.bstAppTrap) || (bstIframeTrapOn && onSub);
-        if (isTrap || (onSub && bstIframeTrapOn)) {
-          try {
-            if (typeof window.bstForceHome === "function") window.bstForceHome();
-          } catch (err) {}
+      twListen.addEventListener("popstate", function () {
+        if (bstIframeTrapOn || currentAppView === "visit" || currentAppView === "apkstore") {
+          try { window.bstForceHome(); } catch (_) {}
         }
       });
     }
   } catch (eListen) {}
 
+})();
+
+/* ============================================================
+   COMBINED SCRIPT PART
+   ============================================================ */
+
+/* ===== Article Language Switcher: Roman / Roman Hindi / Hindi / English / Urdu ===== */
+(function() {
+  var TITLE = {
+    roman: "Israr Tool Zone App Store \u2013 Complete User Guide (2,500+ Words)",
+    roman_hindi: "\u0907\u0938\u0930\u093e\u0930 \u091f\u0942\u0932 \u091c\u094b\u0928 \u0910\u092a \u0938\u094d\u091f\u094b\u0930 \u2013 \u092a\u0942\u0930\u093e \u092f\u0942\u091c\u0930 \u0917\u093e\u0907\u0921 (2500+ \u0936\u092c\u094d\u0926)",
+    hindi: "\u0907\u0938\u0930\u093e\u0930 \u091f\u0942\u0932 \u091c\u094b\u0928 \u0910\u092a \u0938\u094d\u091f\u094b\u0930 \u2013 \u0938\u092e\u094d\u092a\u0942\u0930\u094d\u0923 \u0909\u092a\u092f\u094b\u0917\u0915\u0930\u094d\u0924\u093e \u092e\u093e\u0930\u094d\u0917\u0926\u0930\u094d\u0936\u093f\u0915\u093e (\u0968\u096b\u0966\u0966+ \u0936\u092c\u094d\u0926)",
+    english: "Israr Tool Zone App Store \u2013 Complete User Guide (2,500+ Words)",
+    urdu: "\u0627\u0633\u0631\u0627\u0631 \u0679\u0648\u0644 \u0632\u0648\u0646 \u0627\u06cc\u067e \u0627\u0633\u0679\u0648\u0631 \u2013 \u0645\u06a9\u0645\u0644 \u06cc\u0648\u0632\u0631 \u06af\u0627\u0626\u06cc\u0688 (\u06f2\u06f5\u06f0\u06f0+ \u0627\u0644\u0641\u0627\u0638)"
+  };
+
+  var CONTENT_ROMAN_HINDI = null; // filled below
+  var CONTENT_HINDI = null;
+  var CONTENT_ENGLISH = null;
+  var CONTENT_URDU = null;
+
+  CONTENT_ROMAN_HINDI = `
+<p>\u0921\u093f\u091c\u093f\u091f\u0932 \u091f\u0942\u0932\u094d\u0938 \u0906\u091c \u0915\u0947 \u091f\u093e\u0907\u092e \u092e\u0947\u0902 \u0939\u0930 \u092c\u094d\u0932\u0949\u0917\u0930, \u0938\u094d\u091f\u0942\u0921\u0947\u0902\u091f, \u0921\u0947\u0935\u0932\u092a\u0930 \u0914\u0930 \u0915\u0902\u091f\u0947\u0902\u091f \u0915\u094d\u0930\u093f\u090f\u091f\u0930 \u0915\u0947 \u0932\u093f\u090f \u091c\u0930\u0942\u0930\u0940 \u0939\u094b \u0917\u090f \u0939\u0948\u0902\u0964 \u0915\u092d\u0940 \u0907\u092e\u0947\u091c \u0915\u0902\u092a\u094d\u0930\u0947\u0938 \u0915\u0930\u0928\u0940 \u0939\u094b\u0924\u0940 \u0939\u0948, \u0915\u092d\u0940 SEO \u0915\u0940\u0935\u0930\u094d\u0921 \u0922\u0942\u0902\u0922\u0928\u0947 \u0939\u094b\u0924\u0947 \u0939\u0948\u0902, \u0915\u092d\u0940 \u092a\u094d\u0930\u093e\u0907\u0935\u0947\u0938\u0940 \u092a\u0949\u0932\u093f\u0938\u0940 \u092c\u0928\u093e\u0928\u0940 \u0939\u094b\u0924\u0940 \u0939\u0948, \u0915\u092d\u0940 \u0911\u092b\u0932\u093e\u0907\u0928 \u090f\u0915\u094d\u0938\u0947\u0938 \u091a\u093e\u0939\u093f\u090f \u0939\u094b\u0924\u093e \u0939\u0948\u0964 \u0905\u0932\u0917-\u0905\u0932\u0917 \u0935\u0947\u092c\u0938\u093e\u0907\u091f\u094d\u0938 \u092a\u0947 \u0918\u0942\u092e\u0924\u0947-\u0918\u0942\u092e\u0924\u0947 \u091f\u093e\u0907\u092e \u0935\u0947\u0938\u094d\u091f \u0939\u094b\u0924\u093e \u0939\u0948 \u0914\u0930 \u0915\u0908 \u091f\u0942\u0932\u094d\u0938 \u092a\u0947\u0921 \u092f\u093e \u0915\u0949\u092e\u094d\u092a\u094d\u0932\u093f\u0915\u0947\u091f\u0947\u0921 \u0939\u094b\u0924\u0947 \u0939\u0948\u0902\u0964 <strong>\u0907\u0938\u0930\u093e\u0930 \u091f\u0942\u0932 \u091c\u094b\u0928 \u0910\u092a \u0938\u094d\u091f\u094b\u0930</strong> \u0907\u0938\u0940 \u092a\u094d\u0930\u0949\u092c\u094d\u0932\u092e \u0915\u094b \u0938\u0949\u0932\u094d\u0935 \u0915\u0930\u0928\u0947 \u0915\u0947 \u0932\u093f\u090f \u092c\u0928\u093e\u092f\u093e \u0917\u092f\u093e \u0939\u0948\u0964 \u092f\u0947 \u090f\u0915 \u092a\u0942\u0930\u093e \u092c\u094d\u0930\u093e\u0909\u091c\u0930-\u092c\u0947\u0938\u094d\u0921 \u0939\u092c \u0939\u0948 \u091c\u0939\u093e\u0902 70+ \u092b\u094d\u0930\u0940 \u0911\u0928\u0932\u093e\u0907\u0928 \u091f\u0942\u0932\u094d\u0938 \u090f\u0915 \u0915\u094d\u0932\u0940\u0928 \u092e\u094b\u092c\u093e\u0907\u0932-\u092b\u0930\u094d\u0938\u094d\u091f \u0907\u0902\u091f\u0930\u092b\u0947\u0938 \u092e\u0947\u0902 \u092e\u093f\u0932\u0924\u0947 \u0939\u0948\u0902\u0964 \u0906\u092a \u091f\u0942\u0932\u094d\u0938 \u0915\u094b \u092c\u094d\u0930\u093e\u0909\u091c\u0930 \u092e\u0947\u0902 \u092f\u0942\u091c \u0915\u0930 \u0938\u0915\u0924\u0947 \u0939\u094b, APK \u0921\u093e\u0909\u0928\u0932\u094b\u0921 \u0915\u0930\u0915\u0947 \u0911\u092b\u0932\u093e\u0907\u0928 \u090f\u0915\u094d\u0938\u0947\u0938 \u0932\u0947 \u0938\u0915\u0924\u0947 \u0939\u094b, \u092a\u094d\u0930\u093e\u0907\u0935\u0947\u091f \u0915\u093e\u0930\u094d\u0921\u094d\u0938 \u092c\u0928\u093e \u0938\u0915\u0924\u0947 \u0939\u094b, \u0939\u093f\u0938\u094d\u091f\u094d\u0930\u0940 \u092e\u0948\u0928\u0947\u091c \u0915\u0930 \u0938\u0915\u0924\u0947 \u0939\u094b, \u0914\u0930 \u0925\u0940\u092e \u0915\u0938\u094d\u091f\u092e\u093e\u0907\u091c \u0915\u0930 \u0938\u0915\u0924\u0947 \u0939\u094b \u2014 \u092c\u093f\u0928\u093e \u0938\u093e\u0907\u0928\u0905\u092a, \u092c\u093f\u0928\u093e \u092a\u0947\u092e\u0947\u0902\u091f\u0964</p>
+<p>\u0907\u0938 \u0921\u093f\u091f\u0947\u0932\u094d\u0921 \u0917\u093e\u0907\u0921 \u092e\u0947\u0902 \u0939\u092e \u0938\u092e\u091d\u0947\u0902\u0917\u0947 \u0915\u093f \u0907\u0938\u0930\u093e\u0930 \u091f\u0942\u0932 \u091c\u094b\u0928 \u0910\u092a \u0938\u094d\u091f\u094b\u0930 \u0915\u0948\u0938\u0947 \u0915\u093e\u092e \u0915\u0930\u0924\u093e \u0939\u0948, \u0909\u0938\u0915\u0947 \u0938\u093e\u0930\u0947 \u092e\u0947\u091c\u0930 \u092b\u0940\u091a\u0930\u094d\u0938 \u0915\u094d\u092f\u093e \u0939\u0948\u0902, \u0915\u0948\u0938\u0947 \u091f\u0942\u0932\u094d\u0938 \u0938\u0930\u094d\u091a \u0914\u0930 \u0938\u0947\u0935 \u0915\u093f\u090f \u091c\u093e\u0924\u0947 \u0939\u0948\u0902, \u092a\u094d\u0930\u093e\u0907\u0935\u0947\u091f \u0935\u0949\u0932\u094d\u091f \u0914\u0930 \u092a\u0948\u091f\u0930\u094d\u0928 \u0932\u0949\u0915 \u0915\u0948\u0938\u0947 \u092f\u0942\u091c \u0939\u094b\u0924\u0947 \u0939\u0948\u0902, APK \u0921\u093e\u0909\u0928\u0932\u094b\u0921 \u092b\u094d\u0932\u094b \u0915\u094d\u092f\u093e \u0939\u0948, \u0914\u0930 \u0921\u0947\u0932\u0940 \u0935\u0930\u094d\u0915\u092b\u094d\u0932\u094b \u0915\u0948\u0938\u0947 \u092c\u0928\u093e\u092f\u093e \u091c\u093e \u0938\u0915\u0924\u093e \u0939\u0948\u0964</p>
+<img alt="Israr Tool Zone App Store" title="Israr Tool Zone App Store" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgprLW33dTNbEdTbqK89rQLCvDKfvckJ2jPaU_XrbBmNWqbPLWb1O0KrtlpjvzkJt1oER4L254Y22NKrDK_zyoN4fD02eHYx7QOLAsDS3tklmFOCoCRCjFEvEZvvlYV2h_UdEBab_bYpUpFZFnMkpGUSmhbY7PnJVjxhldx4kSavMfLH8x_cXin497dPOY/s1008/114016.png" style="width:100%;max-width:960px;height:auto;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,0.3);margin:14px auto 18px;display:block;" />
+<h3>1. \u0907\u0938\u0930\u093e\u0930 \u091f\u0942\u0932 \u091c\u094b\u0928 \u0910\u092a \u0938\u094d\u091f\u094b\u0930 \u0915\u094d\u092f\u093e \u0939\u0948?</h3><hr />
+<p>\u0907\u0938\u0930\u093e\u0930 \u091f\u0942\u0932 \u091c\u094b\u0928 \u0910\u092a \u0938\u094d\u091f\u094b\u0930 \u090f\u0915 \u092b\u094d\u0930\u0940 \u091f\u0942\u0932\u094d\u0938 \u0921\u093e\u092f\u0930\u0947\u0915\u094d\u091f\u0930\u0940 \u0914\u0930 \u0932\u0949\u0928\u094d\u091a\u0930 \u0939\u0948\u0964 \u0939\u0930 \u091f\u0942\u0932 \u090f\u0915 \u0915\u093e\u0930\u094d\u0921 \u0915\u0947 \u0930\u0942\u092a \u092e\u0947\u0902 \u0926\u093f\u0916\u0924\u093e \u0939\u0948 \u2014 \u091f\u093e\u0907\u091f\u0932, \u0907\u092e\u0947\u091c, \u0935\u094d\u092f\u0942\u091c, \u0911\u0928\u0932\u093e\u0907\u0928/\u090f\u0915\u094d\u091f\u093f\u0935 \u092f\u0942\u091c\u0930\u094d\u0938, \u0935\u093f\u091c\u093f\u091f \u0914\u0930 APK \u092c\u091f\u0928 \u0915\u0947 \u0938\u093e\u0925\u0964 \u0935\u093f\u091c\u093f\u091f \u0938\u0947 \u0935\u0947\u092c \u0935\u0930\u094d\u091c\u0928, APK \u0938\u0947 \u0911\u092b\u0932\u093e\u0907\u0928 \u0935\u0930\u094d\u091c\u0928 \u092e\u093f\u0932\u0924\u093e \u0939\u0948\u0964 \u0921\u093e\u0930\u094d\u0915/\u0932\u093e\u0907\u091f \u092e\u094b\u0921, \u092e\u0932\u094d\u091f\u0940\u092a\u0932 \u0925\u0940\u092e\u094d\u0938, \u0938\u0930\u094d\u091a \u0914\u0930 \u0938\u0949\u0930\u094d\u091f\u093f\u0902\u0917 \u0938\u092a\u094b\u0930\u094d\u091f \u0939\u0948\u0964</p>
+<ul>
+  <li><strong>70+ \u092b\u094d\u0930\u0940 \u091f\u0942\u0932\u094d\u0938:</strong> \u092c\u094d\u0932\u0949\u0917\u0930, SEO, HTML, \u0907\u092e\u0947\u091c, \u091f\u0947\u0915\u094d\u0938\u094d\u091f, \u0938\u094d\u091f\u0921\u0940 \u091f\u0942\u0932\u094d\u0938 \u090f\u0915 \u091c\u0917\u0939\u0964</li>
+  <li><strong>\u0928\u094b \u0938\u093e\u0907\u0928\u0905\u092a / \u0928\u094b \u092a\u0947\u092e\u0947\u0902\u091f:</strong> \u0921\u093e\u092f\u0930\u0947\u0915\u094d\u091f \u092c\u094d\u0930\u093e\u0909\u091c\u0930 \u092f\u0942\u091c + APK \u0911\u092b\u0932\u093e\u0907\u0928\u0964</li>
+  <li><strong>\u092e\u094b\u092c\u093e\u0907\u0932-\u092b\u0930\u094d\u0938\u094d\u091f:</strong> \u0915\u093e\u0930\u094d\u0921\u094d\u0938, \u0938\u0930\u094d\u091a, \u0921\u094d\u0930\u0949\u0905\u0930 \u0925\u0902\u092c-\u092b\u094d\u0930\u0947\u0902\u0921\u0932\u0940\u0964</li>
+  <li><strong>\u092a\u0930\u094d\u0938\u0928\u0932 \u0935\u0949\u0932\u094d\u091f:</strong> \u092a\u094d\u0930\u093e\u0907\u0935\u0947\u091f \u0915\u093e\u0930\u094d\u0921\u094d\u0938, \u092a\u0948\u091f\u0930\u094d\u0928 \u0932\u0949\u0915, \u0930\u093f\u0915\u0935\u0930\u0940, \u092c\u0948\u0915\u0905\u092a\u0964</li>
+</ul>
+<blockquote><strong>\u091f\u093f\u092a:</strong> \u092a\u0939\u0932\u0947 \u0938\u0930\u094d\u091a \u0938\u0947 \u0915\u093e\u092e \u0922\u0942\u0902\u0922\u094b, \u0935\u093f\u091c\u093f\u091f \u0926\u092c\u093e\u0913, \u092b\u093f\u0930 \u0938\u0947\u0935/APK \u091f\u094d\u0930\u093e\u0908 \u0915\u0930\u094b\u0964</blockquote>
+<h3>2. \u0907\u0902\u091f\u0930\u092b\u0947\u0938 \u0914\u0930 \u0928\u0947\u0935\u093f\u0917\u0947\u0936\u0928</h3><hr />
+<p>\u0939\u0947\u0921\u0930, VIP \u092c\u091f\u0928, \u0938\u0930\u094d\u091a, \u0938\u0949\u0930\u094d\u091f \u091f\u0948\u092c\u094d\u0938 (Recent/Top/Ranking/Activity), \u091f\u0942\u0932\u094d\u0938 \u0917\u094d\u0930\u093f\u0921 \u0914\u0930 \u092b\u0941\u091f\u0930\u0964 \u0938\u093e\u0907\u0921 \u0921\u094d\u0930\u0949\u0905\u0930 \u0938\u0947 Home, Saved, History, Private, Lock, Category\u0964 \u092e\u094b\u092c\u093e\u0907\u0932 \u092c\u0948\u0915 \u092c\u091f\u0928 APK/Visit \u0938\u0947 Home \u0915\u093e\u0930\u094d\u0921\u094d\u0938 \u092a\u0947 \u0932\u093e\u0924\u093e \u0939\u0948\u0964</p>
+<ul>
+  <li><strong>\u0938\u0930\u094d\u091a:</strong> \u0932\u093e\u0907\u0935 \u092b\u093f\u0932\u094d\u091f\u0930 + \u0938\u0930\u094d\u091a \u0939\u093f\u0938\u094d\u091f\u094d\u0930\u0940\u0964</li>
+  <li><strong>\u0938\u0949\u0930\u094d\u091f:</strong> Recent, Top, Ranking, Activity\u0964</li>
+  <li><strong>\u0925\u0940\u092e:</strong> \u092e\u0932\u094d\u091f\u0940\u092a\u0932 \u0915\u0932\u0930 + Dark/Light \u0938\u0947\u0935\u0964</li>
+</ul>
+<h3>3. \u0915\u093e\u0930\u094d\u0921\u094d\u0938, \u0938\u0947\u0935\u094d\u0921, \u0939\u093f\u0938\u094d\u091f\u094d\u0930\u0940</h3><hr />
+<p>\u0939\u0930 \u0915\u093e\u0930\u094d\u0921 \u092a\u0947 Visit (\u0935\u0947\u092c), APK (\u0911\u092b\u0932\u093e\u0907\u0928), Save\u0964 Saved \u092e\u0947\u0902 \u092c\u0941\u0915\u092e\u093e\u0930\u094d\u0915, History \u092e\u0947\u0902 \u0930\u093f\u0938\u0947\u0902\u091f\u0964 Mark Delete / All Delete \u0938\u0947 \u092e\u0948\u0928\u0947\u091c\u092e\u0947\u0902\u091f\u0964</p>
+<ul>
+  <li><strong>Visit:</strong> \u0907\u0928-\u0910\u092a \u092a\u094d\u0930\u0940\u0935\u094d\u092f\u0942 + Open Browser + URL Copy + Info\u0964</li>
+  <li><strong>APK:</strong> \u092a\u094d\u0930\u094b\u0917\u094d\u0930\u0947\u0938 \u092c\u093e\u0930 \u0915\u0947 \u092c\u093e\u0926 \u0930\u093f\u092f\u0932 \u0921\u093e\u0909\u0928\u0932\u094b\u0921 \u0932\u093f\u0902\u0915\u0964</li>
+  <li><strong>Save/History:</strong> \u0932\u094b\u0915\u0932\u0938\u094d\u091f\u094b\u0930\u0947\u091c \u092e\u0947\u0902 \u092a\u0930\u094d\u0938\u093f\u0938\u094d\u091f\u0947\u0902\u091f\u0964</li>
+</ul>
+<h3>4. \u092a\u094d\u0930\u093e\u0907\u0935\u0947\u091f \u0915\u093e\u0930\u094d\u0921\u094d\u0938 \u0914\u0930 \u092a\u0948\u091f\u0930\u094d\u0928 \u0932\u0949\u0915</h3><hr />
+<p>\u0915\u0938\u094d\u091f\u092e \u0932\u093f\u0902\u0915 \u0938\u0947\u0935 \u0915\u0930\u094b (\u091f\u093e\u0907\u091f\u0932 + URL + \u0907\u092e\u0947\u091c)\u0964 \u0930\u093f\u0915\u0935\u0930\u0940, \u092c\u0948\u0915\u0905\u092a JSON, \u0907\u0902\u092a\u094b\u0930\u094d\u091f\u0964 \u092a\u0948\u091f\u0930\u094d\u0928 \u0932\u0949\u0915 3x3 \u0938\u0947 \u092a\u094d\u0930\u093e\u0907\u0935\u0947\u091f \u0921\u0947\u091f\u093e \u0938\u0941\u0930\u0915\u094d\u0937\u093f\u0924\u0964</p>
+<ul>
+  <li><strong>\u092a\u094d\u0930\u093e\u0907\u0935\u0947\u091f:</strong> Create, Recovery, Backup, Import, Activity log\u0964</li>
+  <li><strong>\u0932\u0949\u0915:</strong> \u092a\u0948\u091f\u0930\u094d\u0928 \u0938\u0947\u091f/\u0905\u0928\u0932\u0949\u0915, \u0917\u0932\u0924 \u092a\u0947 \u0936\u0947\u0915\u0964</li>
+</ul>
+<h3>5. APK, \u0935\u093f\u091c\u093f\u091f, \u0925\u0940\u092e, \u0935\u0930\u094d\u0915\u092b\u094d\u0932\u094b</h3><hr />
+<p>APK \u0935\u094d\u092f\u0942 \u092e\u0947\u0902 \u0921\u093e\u0909\u0928\u0932\u094b\u0921 \u092a\u094d\u0930\u094b\u0917\u094d\u0930\u0947\u0938, Share, Visit\u0964 Visit \u092e\u0947\u0902 iframe + fallback\u0964 \u0925\u0940\u092e \u0938\u093e\u0907\u0915\u0932 \u0914\u0930 \u0921\u093e\u0930\u094d\u0915 \u092e\u094b\u0921\u0964 \u0921\u0947\u0932\u0940: Saved \u091a\u0947\u0915 \u2192 2\u20133 \u091f\u093e\u0938\u094d\u0915 \u2192 \u0935\u0940\u0915\u0932\u0940 \u092a\u094d\u0930\u093e\u0907\u0935\u0947\u091f/\u0930\u093f\u0915\u0935\u0930\u0940 \u0915\u094d\u0932\u0940\u0928\u0905\u092a\u0964</p>
+<blockquote><strong>\u0932\u093e\u0938\u094d\u091f \u092c\u093e\u0924:</strong> \u0930\u0947\u0917\u0941\u0932\u0930 \u092f\u0942\u091c \u0938\u0947 \u0939\u0940 \u091f\u0942\u0932\u094d\u0938 \u0915\u093e \u0905\u0938\u0932\u0940 \u092b\u093e\u092f\u0926\u093e \u092e\u093f\u0932\u0924\u093e \u0939\u0948\u0964 \u0938\u093f\u0938\u094d\u091f\u092e \u0938\u093f\u0902\u092a\u0932 \u0930\u0916\u094b\u0964</blockquote>
+<p style="margin-top:16px;"><strong>\u0907\u0938\u0930\u093e\u0930 \u091f\u0942\u0932 \u091c\u094b\u0928</strong> \u00a9 2024-2026. <a href="https://www.technoisrar.in/" target="_blank" rel="noopener noreferrer">www.technoisrar.in</a></p>
+`;
+
+  CONTENT_HINDI = `
+<p>\u0921\u093f\u091c\u093f\u091f\u0932 \u0909\u092a\u0915\u0930\u0923 \u0906\u091c \u0915\u0947 \u0938\u092e\u092f \u092e\u0947\u0902 \u092a\u094d\u0930\u0924\u094d\u092f\u0947\u0915 \u092c\u094d\u0932\u0949\u0917\u0930, \u091b\u093e\u0924\u094d\u0930, \u0921\u0947\u0935\u0932\u092a\u0930 \u0914\u0930 \u0938\u093e\u092e\u0917\u094d\u0930\u0940 \u0928\u093f\u0930\u094d\u092e\u093e\u0924\u093e \u0915\u0947 \u0932\u093f\u090f \u0906\u0935\u0936\u094d\u092f\u0915 \u0939\u094b \u0917\u090f \u0939\u0948\u0902\u0964 \u0915\u092d\u0940 \u091b\u0935\u093f \u0938\u0902\u092a\u0940\u0921\u093c\u093f\u0924 \u0915\u0930\u0928\u0940 \u0939\u094b\u0924\u0940 \u0939\u0948, \u0915\u092d\u0940 \u090f\u0938\u0908\u0913 \u0915\u0940\u0935\u0930\u094d\u0921 \u0916\u094b\u091c\u0928\u0947 \u0939\u094b\u0924\u0947 \u0939\u0948\u0902, \u0915\u092d\u0940 \u0917\u094b\u092a\u0928\u0940\u092f\u0924\u093e \u0928\u0940\u0924\u093f \u092c\u0928\u093e\u0928\u0940 \u0939\u094b\u0924\u0940 \u0939\u0948\u0964 <strong>\u0907\u0938\u0930\u093e\u0930 \u091f\u0942\u0932 \u091c\u094b\u0928 \u0910\u092a \u0938\u094d\u091f\u094b\u0930</strong> \u0907\u0938\u0940 \u0938\u092e\u0938\u094d\u092f\u093e \u0915\u0947 \u0938\u092e\u093e\u0927\u093e\u0928 \u0915\u0947 \u0932\u093f\u090f \u092c\u0928\u093e\u092f\u093e \u0917\u092f\u093e \u0939\u0948\u0964 \u092f\u0939\u093e\u0901 \u096d\u0966+ \u0928\u093f\u0903\u0936\u0941\u0932\u094d\u0915 \u0911\u0928\u0932\u093e\u0907\u0928 \u0909\u092a\u0915\u0930\u0923 \u090f\u0915 \u0938\u094d\u0935\u091a\u094d\u091b \u092e\u094b\u092c\u093e\u0907\u0932-\u092a\u094d\u0930\u0925\u092e \u0907\u0902\u091f\u0930\u092b\u093c\u0947\u0938 \u092e\u0947\u0902 \u0909\u092a\u0932\u092c\u094d\u0927 \u0939\u0948\u0902 \u2014 \u092c\u093f\u0928\u093e \u092a\u0902\u091c\u0940\u0915\u0930\u0923, \u092c\u093f\u0928\u093e \u092d\u0941\u0917\u0924\u093e\u0928\u0964</p>
+<p>\u0907\u0938 \u092e\u093e\u0930\u094d\u0917\u0926\u0930\u094d\u0936\u093f\u0915\u093e \u092e\u0947\u0902 \u0939\u092e \u0938\u092e\u091d\u0947\u0902\u0917\u0947 \u0915\u093f \u0910\u092a \u0938\u094d\u091f\u094b\u0930 \u0915\u0948\u0938\u0947 \u0915\u093e\u0930\u094d\u092f \u0915\u0930\u0924\u093e \u0939\u0948, \u0909\u092a\u0915\u0930\u0923 \u0915\u0948\u0938\u0947 \u0916\u094b\u091c\u0947 \u0914\u0930 \u0938\u0939\u0947\u091c\u0947 \u091c\u093e\u0924\u0947 \u0939\u0948\u0902, \u0928\u093f\u091c\u0940 \u0924\u093f\u091c\u094b\u0930\u0940 \u0935 \u092a\u0948\u091f\u0930\u094d\u0928 \u0932\u0949\u0915, \u090f\u092a\u0940\u0915\u0947 \u0921\u093e\u0909\u0928\u0932\u094b\u0921 \u0924\u0925\u093e \u0926\u0948\u0928\u093f\u0915 \u0915\u093e\u0930\u094d\u092f\u092a\u094d\u0930\u0935\u093e\u0939 \u0915\u0948\u0938\u0947 \u092c\u0928\u093e\u092f\u093e \u091c\u093e\u090f\u0964</p>
+<img alt="Israr Tool Zone App Store" title="Israr Tool Zone App Store" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgprLW33dTNbEdTbqK89rQLCvDKfvckJ2jPaU_XrbBmNWqbPLWb1O0KrtlpjvzkJt1oER4L254Y22NKrDK_zyoN4fD02eHYx7QOLAsDS3tklmFOCoCRCjFEvEZvvlYV2h_UdEBab_bYpUpFZFnMkpGUSmhbY7PnJVjxhldx4kSavMfLH8x_cXin497dPOY/s1008/114016.png" style="width:100%;max-width:960px;height:auto;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,0.3);margin:14px auto 18px;display:block;" />
+<h3>\u0967. \u0907\u0938\u0930\u093e\u0930 \u091f\u0942\u0932 \u091c\u094b\u0928 \u0910\u092a \u0938\u094d\u091f\u094b\u0930 \u0915\u094d\u092f\u093e \u0939\u0948?</h3><hr />
+<p>\u092f\u0939 \u0928\u093f\u0903\u0936\u0941\u0932\u094d\u0915 \u0909\u092a\u0915\u0930\u0923\u094b\u0902 \u0915\u0940 \u0928\u093f\u0930\u094d\u0926\u0947\u0936\u093f\u0915\u093e \u0914\u0930 \u092a\u094d\u0930\u0915\u094d\u0937\u0947\u092a\u0915 \u0939\u0948\u0964 \u092a\u094d\u0930\u0924\u094d\u092f\u0947\u0915 \u0909\u092a\u0915\u0930\u0923 \u0915\u093e\u0930\u094d\u0921 \u092a\u0930 \u0936\u0940\u0930\u094d\u0937\u0915, \u091b\u0935\u093f, \u0906\u0901\u0915\u0921\u093c\u0947, \u0935\u093f\u091c\u093c\u093f\u091f \u0914\u0930 \u090f\u092a\u0940\u0915\u0947 \u092c\u091f\u0928 \u0915\u0947 \u0938\u093e\u0925 \u0926\u093f\u0916\u0924\u093e \u0939\u0948\u0964 \u0935\u093f\u091c\u093c\u093f\u091f \u0938\u0947 \u0935\u0947\u092c \u0938\u0902\u0938\u094d\u0915\u0930\u0923, \u090f\u092a\u0940\u0915\u0947 \u0938\u0947 \u0911\u092b\u093c\u0932\u093e\u0907\u0928 \u0938\u0902\u0938\u094d\u0915\u0930\u0923 \u092e\u093f\u0932\u0924\u093e \u0939\u0948\u0964 \u0905\u0902\u0927\u0915\u093e\u0930/\u092a\u094d\u0930\u0915\u093e\u0936 \u092e\u094b\u0921 \u0924\u0925\u093e \u0905\u0928\u0947\u0915 \u0925\u0940\u092e\u0947\u0902 \u0909\u092a\u0932\u092c\u094d\u0927 \u0939\u0948\u0902\u0964</p>
+<ul>
+  <li><strong>\u096d\u0966+ \u0928\u093f\u0903\u0936\u0941\u0932\u094d\u0915 \u0909\u092a\u0915\u0930\u0923:</strong> \u092c\u094d\u0932\u0949\u0917\u0930, \u090f\u0938\u0908\u0913, \u091b\u0935\u093f, \u092a\u093e\u0920, \u0905\u0927\u094d\u092f\u092f\u0928 \u0909\u092a\u0915\u0930\u0923 \u090f\u0915 \u0938\u094d\u0925\u093e\u0928 \u092a\u0930\u0964</li>
+  <li><strong>\u092c\u093f\u0928\u093e \u092a\u0902\u091c\u0940\u0915\u0930\u0923:</strong> \u0938\u0940\u0927\u0947 \u092c\u094d\u0930\u093e\u0909\u091c\u093c\u0930 \u0909\u092a\u092f\u094b\u0917 + \u090f\u092a\u0940\u0915\u0947 \u0911\u092b\u093c\u0932\u093e\u0907\u0928\u0964</li>
+  <li><strong>\u092e\u094b\u092c\u093e\u0907\u0932-\u0905\u0928\u0941\u0915\u0942\u0932:</strong> \u0915\u093e\u0930\u094d\u0921, \u0916\u094b\u091c, \u092e\u0947\u0928\u0942 \u0905\u0902\u0917\u0942\u0920\u0947 \u0938\u0947 \u0938\u0939\u091c\u0964</li>
+  <li><strong>\u0935\u094d\u092f\u0915\u094d\u0924\u093f\u0917\u0924 \u0924\u093f\u091c\u094b\u0930\u0940:</strong> \u0928\u093f\u091c\u0940 \u0915\u093e\u0930\u094d\u0921, \u092a\u0948\u091f\u0930\u094d\u0928 \u0932\u0949\u0915, \u092a\u0941\u0928\u0930\u094d\u092a\u094d\u0930\u093e\u092a\u094d\u0924\u093f, \u092c\u0948\u0915\u0905\u092a\u0964</li>
+</ul>
+<blockquote><strong>\u0938\u0941\u091d\u093e\u0935:</strong> \u092a\u0939\u0932\u0947 \u0916\u094b\u091c \u0938\u0947 \u0915\u093e\u0930\u094d\u092f \u0916\u094b\u091c\u0947\u0902, \u0935\u093f\u091c\u093c\u093f\u091f \u0926\u092c\u093e\u090f\u0901, \u092b\u093f\u0930 \u0938\u0939\u0947\u091c\u0947\u0902 \u092f\u093e \u090f\u092a\u0940\u0915\u0947 \u0906\u091c\u093c\u092e\u093e\u090f\u0901\u0964</blockquote>
+<h3>\u0968. \u0907\u0902\u091f\u0930\u092b\u093c\u0947\u0938 \u0914\u0930 \u0928\u0947\u0935\u093f\u0917\u0947\u0936\u0928</h3><hr />
+<p>\u0936\u0940\u0930\u094d\u0937\u0915, \u0935\u0940\u0906\u0908\u092a\u0940 \u092c\u091f\u0928, \u0916\u094b\u091c \u092a\u091f\u094d\u091f\u0940, \u0915\u094d\u0930\u092e \u091f\u0948\u092c, \u0909\u092a\u0915\u0930\u0923 \u091c\u093e\u0932 \u0914\u0930 \u092a\u093e\u0926 \u0932\u0947\u0916\u0964 \u092a\u093e\u0930\u094d\u0936\u094d\u0935 \u092e\u0947\u0928\u0942 \u0938\u0947 \u0939\u094b\u092e, \u0938\u0939\u0947\u091c\u0947, \u0907\u0924\u093f\u0939\u093e\u0938, \u0928\u093f\u091c\u0940, \u0932\u0949\u0915, \u0936\u094d\u0930\u0947\u0923\u0940\u0964 \u092e\u094b\u092c\u093e\u0907\u0932 \u092a\u0940\u091b\u0947 \u092c\u091f\u0928 \u090f\u092a\u0940\u0915\u0947/\u0935\u093f\u091c\u093c\u093f\u091f \u0938\u0947 \u0939\u094b\u092e \u0915\u093e\u0930\u094d\u0921 \u092a\u0930 \u0932\u094c\u091f\u093e\u0924\u093e \u0939\u0948\u0964</p>
+<ul>
+  <li><strong>\u0916\u094b\u091c:</strong> \u0924\u093e\u0924\u094d\u0915\u093e\u0932\u093f\u0915 \u091b\u0928\u0928 + \u0916\u094b\u091c \u0907\u0924\u093f\u0939\u093e\u0938\u0964</li>
+  <li><strong>\u0915\u094d\u0930\u092e:</strong> \u0939\u093e\u0932\u093f\u092f\u093e, \u0936\u0940\u0930\u094d\u0937, \u0930\u0948\u0902\u0915\u093f\u0902\u0917, \u0917\u0924\u093f\u0935\u093f\u0927\u093f\u0964</li>
+  <li><strong>\u0925\u0940\u092e:</strong> \u0905\u0928\u0947\u0915 \u0930\u0902\u0917 + \u0905\u0902\u0927\u0915\u093e\u0930/\u092a\u094d\u0930\u0915\u093e\u0936\u0964</li>
+</ul>
+<h3>\u0969. \u0915\u093e\u0930\u094d\u0921, \u0938\u0939\u0947\u091c\u0947, \u0907\u0924\u093f\u0939\u093e\u0938</h3><hr />
+<p>\u092a\u094d\u0930\u0924\u094d\u092f\u0947\u0915 \u0915\u093e\u0930\u094d\u0921 \u092a\u0930 \u0935\u093f\u091c\u093c\u093f\u091f, \u090f\u092a\u0940\u0915\u0947, \u0938\u0939\u0947\u091c\u0947\u0902\u0964 \u0938\u0939\u0947\u091c\u0947 \u092e\u0947\u0902 \u092c\u0941\u0915\u092e\u093e\u0930\u094d\u0915, \u0907\u0924\u093f\u0939\u093e\u0938 \u092e\u0947\u0902 \u0939\u093e\u0932\u093f\u092f\u093e\u0964 \u091a\u093f\u0939\u094d\u0928\u093f\u0924 \u0939\u091f\u093e\u090f\u0901 / \u0938\u092d\u0940 \u0939\u091f\u093e\u090f\u0901 \u0938\u0947 \u092a\u094d\u0930\u092c\u0902\u0927\u0928\u0964</p>
+<ul>
+  <li><strong>\u0935\u093f\u091c\u093c\u093f\u091f:</strong> \u0910\u092a \u0915\u0947 \u0905\u0902\u0926\u0930 \u092a\u0942\u0930\u094d\u0935\u093e\u0935\u0932\u094b\u0915\u0928 + \u092c\u094d\u0930\u093e\u0909\u091c\u093c\u0930 \u0916\u094b\u0932\u0947\u0902 + \u092f\u0942\u0906\u0930\u090f\u0932 \u092a\u094d\u0930\u0924\u093f\u0932\u093f\u092a\u093f\u0964</li>
+  <li><strong>\u090f\u092a\u0940\u0915\u0947:</strong> \u092a\u094d\u0930\u0917\u0924\u093f \u0915\u0947 \u092c\u093e\u0926 \u0935\u093e\u0938\u094d\u0924\u0935\u093f\u0915 \u0921\u093e\u0909\u0928\u0932\u094b\u0921 \u0932\u093f\u0902\u0915\u0964</li>
+  <li><strong>\u0938\u0939\u0947\u091c\u0947\u0902/\u0907\u0924\u093f\u0939\u093e\u0938:</strong> \u0938\u094d\u0925\u093e\u0928\u0940\u092f \u092d\u0902\u0921\u093e\u0930\u0923 \u092e\u0947\u0902 \u0938\u0941\u0930\u0915\u094d\u0937\u093f\u0924\u0964</li>
+</ul>
+<h3>\u096a. \u0928\u093f\u091c\u0940 \u0915\u093e\u0930\u094d\u0921 \u0914\u0930 \u092a\u0948\u091f\u0930\u094d\u0928 \u0932\u0949\u0915</h3><hr />
+<p>\u0905\u0928\u0941\u0915\u0942\u0932 \u0932\u093f\u0902\u0915 \u0938\u0939\u0947\u091c\u0947\u0902\u0964 \u092a\u0941\u0928\u0930\u094d\u092a\u094d\u0930\u093e\u092a\u094d\u0924\u093f, \u092c\u0948\u0915\u0905\u092a \u091c\u0947\u090f\u0938\u0913\u090f\u0928, \u0906\u092f\u093e\u0924\u0964 \u092a\u0948\u091f\u0930\u094d\u0928 \u0932\u0949\u0915 \u0938\u0947 \u0928\u093f\u091c\u0940 \u0921\u0947\u091f\u093e \u0938\u0941\u0930\u0915\u094d\u0937\u093f\u0924\u0964</p>
+<ul>
+  <li><strong>\u0928\u093f\u091c\u0940:</strong> \u0928\u093f\u0930\u094d\u092e\u093e\u0923, \u092a\u0941\u0928\u0930\u094d\u092a\u094d\u0930\u093e\u092a\u094d\u0924\u093f, \u092c\u0948\u0915\u0905\u092a, \u0906\u092f\u093e\u0924\u0964</li>
+  <li><strong>\u0932\u0949\u0915:</strong> \u092a\u0948\u091f\u0930\u094d\u0928 \u0938\u0947\u091f/\u0905\u0928\u0932\u0949\u0915\u0964</li>
+</ul>
+<h3>\u096b. \u090f\u092a\u0940\u0915\u0947, \u0935\u093f\u091c\u093c\u093f\u091f, \u0925\u0940\u092e, \u0915\u093e\u0930\u094d\u092f\u092a\u094d\u0930\u0935\u093e\u0939</h3><hr />
+<p>\u090f\u092a\u0940\u0915\u0947 \u0926\u0943\u0936\u094d\u092f \u092e\u0947\u0902 \u0921\u093e\u0909\u0928\u0932\u094b\u0921 \u092a\u094d\u0930\u0917\u0924\u093f \u0935 \u0938\u093e\u091d\u093e\u0964 \u0935\u093f\u091c\u093c\u093f\u091f \u092e\u0947\u0902 iframe \u0935 \u0935\u0948\u0915\u0932\u094d\u092a\u093f\u0915 \u0938\u0902\u0926\u0947\u0936\u0964 \u0925\u0940\u092e \u091a\u0915\u094d\u0930 \u0935 \u0905\u0902\u0927\u0915\u093e\u0930 \u092e\u094b\u0921\u0964 \u0926\u0948\u0928\u093f\u0915: \u0938\u0939\u0947\u091c\u0947 \u091c\u093e\u0901\u091a \u2192 \u0915\u093e\u0930\u094d\u092f \u092a\u0942\u0930\u094d\u0923 \u2192 \u0938\u093e\u092a\u094d\u0924\u093e\u0939\u093f\u0915 \u0938\u092b\u093e\u0908\u0964</p>
+<blockquote><strong>\u0905\u0902\u0924\u093f\u092e \u092c\u093e\u0924:</strong> \u0928\u093f\u092f\u092e\u093f\u0924 \u0909\u092a\u092f\u094b\u0917 \u0938\u0947 \u0939\u0940 \u0909\u092a\u0915\u0930\u0923\u094b\u0902 \u0915\u093e \u0935\u093e\u0938\u094d\u0924\u0935\u093f\u0915 \u0932\u093e\u092d \u092e\u093f\u0932\u0924\u093e \u0939\u0948\u0964</blockquote>
+<p style="margin-top:16px;"><strong>\u0907\u0938\u0930\u093e\u0930 \u091f\u0942\u0932 \u091c\u094b\u0928</strong> \u00a9 \u0968\u0966\u0968\u096a-\u0968\u0966\u0968\u096c\u0964 <a href="https://www.technoisrar.in/" target="_blank" rel="noopener noreferrer">www.technoisrar.in</a></p>
+`;
+
+  CONTENT_ENGLISH = `
+<p>Digital tools have become essential for every blogger, student, developer and content creator. Sometimes you need to compress images, find SEO keywords, generate a privacy policy, or get offline access. Jumping between different websites wastes time, and many tools are paid or complicated. <strong>Israr Tool Zone App Store</strong> is built to solve this problem. It is a complete browser-based hub with 70+ free online tools in a clean mobile-first interface. You can use tools in the browser, download APKs for offline access, create private cards, manage history, and customize themes \u2014 with no signup and no payment.</p>
+<p>This detailed guide explains how the App Store works, its major features, how to search and save tools, how Private Vault and Pattern Lock work, the APK download flow, and how to build a daily workflow. Whether you are a beginner or a regular user, this guide will help you get practical value.</p>
+<img alt="Israr Tool Zone App Store" title="Israr Tool Zone App Store" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgprLW33dTNbEdTbqK89rQLCvDKfvckJ2jPaU_XrbBmNWqbPLWb1O0KrtlpjvzkJt1oER4L254Y22NKrDK_zyoN4fD02eHYx7QOLAsDS3tklmFOCoCRCjFEvEZvvlYV2h_UdEBab_bYpUpFZFnMkpGUSmhbY7PnJVjxhldx4kSavMfLH8x_cXin497dPOY/s1008/114016.png" style="width:100%;max-width:960px;height:auto;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,0.3);margin:14px auto 18px;display:block;" />
+<h3>1. What is Israr Tool Zone App Store?</h3><hr />
+<p>It is a free tools directory and launcher. Every tool appears as a card with title, image, views, online/active users, Visit and APK buttons. Visit opens the web version; APK provides an offline installable version where available. The interface supports dark/light mode, multiple color themes, search and sorting.</p>
+<ul>
+  <li><strong>70+ free tools:</strong> Blogger, SEO, HTML, image, text, study and utility tools in one place.</li>
+  <li><strong>No signup / no payment:</strong> Use directly in the browser; APK for offline.</li>
+  <li><strong>Mobile-first:</strong> Cards, search and drawer are thumb-friendly.</li>
+  <li><strong>Personal vault:</strong> Private cards, pattern lock, recovery and backup.</li>
+</ul>
+<blockquote><strong>Tip:</strong> First search for your task, press Visit, then Save or try the APK if needed.</blockquote>
+<h3>2. Interface and Navigation</h3><hr />
+<p>You get a header, VIP action buttons, search bar, sort tabs (Recent / Top / Ranking / Activity), tools grid and footer. The side drawer opens Home, Saved, History, Private Cards, Lock Vault and Category. On mobile, the hardware Back button returns from APK/Visit views to the Home cards instead of leaving the site.</p>
+<ul>
+  <li><strong>Search:</strong> Live filter plus search history.</li>
+  <li><strong>Sort:</strong> Recent, Top, Ranking, Activity.</li>
+  <li><strong>Theme:</strong> Multiple colors + Dark/Light preference saved.</li>
+</ul>
+<h3>3. Cards, Saved and History</h3><hr />
+<p>Each card has Visit (web), APK (offline) and Save. Saved holds bookmarks; History keeps recently opened tools. Mark Delete and All Delete help you manage lists.</p>
+<ul>
+  <li><strong>Visit:</strong> In-app preview with Open Browser, URL Copy and Info.</li>
+  <li><strong>APK:</strong> Progress bar, then the real download link.</li>
+  <li><strong>Save/History:</strong> Persisted in localStorage.</li>
+</ul>
+<h3>4. Private Cards and Pattern Lock</h3><hr />
+<p>Save custom links (title + URL + optional image). Recovery, JSON backup and import are available. Pattern Lock (3\u00d73) protects private data on shared devices.</p>
+<ul>
+  <li><strong>Private:</strong> Create, Recovery, Backup, Import, activity log.</li>
+  <li><strong>Lock:</strong> Set/unlock pattern; wrong pattern shows shake feedback.</li>
+</ul>
+<h3>5. APK, Visit, Theme and Workflow</h3><hr />
+<p>APK view shows download progress and Share. Visit uses an iframe with a fallback message when embedding is blocked. Theme cycle and Dark Mode improve comfort. Daily habit: check Saved \u2192 finish 2\u20133 tasks \u2192 weekly private/recovery cleanup.</p>
+<blockquote><strong>Final note:</strong> Tools only deliver real value with regular use. Keep your system simple and consistent.</blockquote>
+<p style="margin-top:16px;"><strong>Israr Tool Zone</strong> \u00a9 2024-2026. <a href="https://www.technoisrar.in/" target="_blank" rel="noopener noreferrer">www.technoisrar.in</a></p>
+`;
+
+  CONTENT_URDU = `
+<p>\u0688\u06cc\u062c\u06cc\u0679\u0644 \u0679\u0648\u0644\u0632 \u0622\u062c \u06a9\u06d2 \u0648\u0642\u062a \u0645\u06cc\u06ba \u06c1\u0631 \u0628\u0644\u0627\u06af\u0631\u060c \u0637\u0627\u0644\u0628 \u0639\u0644\u0645\u060c \u0688\u0648\u06cc\u0644\u067e\u0631 \u0627\u0648\u0631 \u06a9\u0646\u0679\u06cc\u0646\u0679 \u06a9\u0631\u06cc\u0626\u06cc\u0679\u0631 \u06a9\u06d2 \u0644\u06cc\u06d2 \u0636\u0631\u0648\u0631\u06cc \u06c1\u0648 \u06af\u0626\u06d2 \u06c1\u06cc\u06ba\u06d4 \u06a9\u0628\u06be\u06cc \u0627\u0645\u06cc\u062c \u06a9\u0645\u067e\u0631\u06cc\u0633 \u06a9\u0631\u0646\u06cc \u06c1\u0648\u062a\u06cc \u06c1\u06d2\u060c \u06a9\u0628\u06be\u06cc SEO \u06a9\u06cc \u0648\u0631\u0688\u0632 \u062a\u0644\u0627\u0634 \u06a9\u0631\u0646\u06d2 \u06c1\u0648\u062a\u06d2 \u06c1\u06cc\u06ba\u060c \u06a9\u0628\u06be\u06cc \u067e\u0631\u0627\u0626\u06cc\u0648\u06cc\u0633\u06cc \u067e\u0627\u0644\u06cc\u0633\u06cc \u0628\u0646\u0627\u0646\u06cc \u06c1\u0648\u062a\u06cc \u06c1\u06d2\u060c \u06a9\u0628\u06be\u06cc \u0622\u0641 \u0644\u0627\u0626\u0646 \u0631\u0633\u0627\u0626\u06cc \u0686\u0627\u06c1\u06cc\u06d2 \u06c1\u0648\u062a\u06cc \u06c1\u06d2\u06d4 \u0627\u0644\u06af \u0627\u0644\u06af \u0648\u06cc\u0628 \u0633\u0627\u0626\u0679\u0633 \u067e\u0631 \u06af\u06be\u0648\u0645\u062a\u06d2 \u06af\u06be\u0648\u0645\u062a\u06d2 \u0648\u0642\u062a \u0636\u0627\u0626\u0639 \u06c1\u0648\u062a\u0627 \u06c1\u06d2 \u0627\u0648\u0631 \u0628\u06c1\u062a \u0633\u06d2 \u0679\u0648\u0644\u0632 \u0627\u062f\u0627 \u0634\u062f\u06c1 \u06cc\u0627 \u067e\u06cc\u0686\u06cc\u062f\u06c1 \u06c1\u0648\u062a\u06d2 \u06c1\u06cc\u06ba\u06d4 <strong>\u0627\u0633\u0631\u0627\u0631 \u0679\u0648\u0644 \u0632\u0648\u0646 \u0627\u06cc\u067e \u0627\u0633\u0679\u0648\u0631</strong> \u0627\u0633\u06cc \u0645\u0633\u0626\u0644\u06d2 \u06a9\u06d2 \u062d\u0644 \u06a9\u06d2 \u0644\u06cc\u06d2 \u0628\u0646\u0627\u06cc\u0627 \u06af\u06cc\u0627 \u06c1\u06d2\u06d4 \u06cc\u06c1 \u0627\u06cc\u06a9 \u0645\u06a9\u0645\u0644 \u0628\u0631\u0627\u0624\u0632\u0631 \u067e\u0631 \u0645\u0628\u0646\u06cc \u06c1\u0628 \u06c1\u06d2 \u062c\u06c1\u0627\u06ba 70+ \u0645\u0641\u062a \u0622\u0646 \u0644\u0627\u0626\u0646 \u0679\u0648\u0644\u0632 \u0627\u06cc\u06a9 \u0635\u0627\u0641 \u0645\u0648\u0628\u0627\u0626\u0644 \u0641\u0631\u0633\u0679 \u0627\u0646\u0679\u0631\u0641\u06cc\u0633 \u0645\u06cc\u06ba \u0645\u0644\u062a\u06d2 \u06c1\u06cc\u06ba\u06d4 \u0622\u067e \u0679\u0648\u0644\u0632 \u0628\u0631\u0627\u0624\u0632\u0631 \u0645\u06cc\u06ba \u0627\u0633\u062a\u0639\u0645\u0627\u0644 \u06a9\u0631 \u0633\u06a9\u062a\u06d2 \u06c1\u06cc\u06ba\u060c APK \u0688\u0627\u0624\u0646 \u0644\u0648\u0688 \u06a9\u0631 \u06a9\u06d2 \u0622\u0641 \u0644\u0627\u0626\u0646 \u0631\u0633\u0627\u0626\u06cc \u0644\u06d2 \u0633\u06a9\u062a\u06d2 \u06c1\u06cc\u06ba\u060c \u067e\u0631\u0627\u0626\u06cc\u0648\u06cc\u0679 \u06a9\u0627\u0631\u0688\u0632 \u0628\u0646\u0627 \u0633\u06a9\u062a\u06d2 \u06c1\u06cc\u06ba\u060c \u06c1\u0633\u0679\u0631\u06cc \u0645\u06cc\u0646\u062c \u06a9\u0631 \u0633\u06a9\u062a\u06d2 \u06c1\u06cc\u06ba \u0627\u0648\u0631 \u062a\u06be\u06cc\u0645 \u062d\u0633\u0628 \u0636\u0631\u0648\u0631\u062a \u0628\u062f\u0644 \u0633\u06a9\u062a\u06d2 \u06c1\u06cc\u06ba \u2014 \u0628\u063a\u06cc\u0631 \u0633\u0627\u0626\u0646 \u0627\u067e\u060c \u0628\u063a\u06cc\u0631 \u0627\u062f\u0627\u0626\u06cc\u06af\u06cc\u06d4</p>
+<p>\u0627\u0633 \u062a\u0641\u0635\u06cc\u0644\u06cc \u06af\u0627\u0626\u06cc\u0688 \u0645\u06cc\u06ba \u06c1\u0645 \u0633\u0645\u062c\u06be\u06cc\u06ba \u06af\u06d2 \u06a9\u06c1 \u0627\u06cc\u067e \u0627\u0633\u0679\u0648\u0631 \u06a9\u06cc\u0633\u06d2 \u06a9\u0627\u0645 \u06a9\u0631\u062a\u0627 \u06c1\u06d2\u060c \u0627\u0633 \u06a9\u06cc \u0627\u06c1\u0645 \u062e\u0635\u0648\u0635\u06cc\u0627\u062a \u06a9\u06cc\u0627 \u06c1\u06cc\u06ba\u060c \u0679\u0648\u0644\u0632 \u06a9\u06cc\u0633\u06d2 \u062a\u0644\u0627\u0634 \u0627\u0648\u0631 \u0645\u062d\u0641\u0648\u0638 \u06a9\u06cc\u06d2 \u062c\u0627\u062a\u06d2 \u06c1\u06cc\u06ba\u060c \u067e\u0631\u0627\u0626\u06cc\u0648\u06cc\u0679 \u0648\u0627\u0644\u0679 \u0627\u0648\u0631 \u067e\u06cc\u0679\u0631\u0646 \u0644\u0627\u06a9 \u06a9\u06cc\u0633\u06d2 \u0627\u0633\u062a\u0639\u0645\u0627\u0644 \u06c1\u0648\u062a\u06d2 \u06c1\u06cc\u06ba\u060c APK \u0688\u0627\u0624\u0646 \u0644\u0648\u0688 \u06a9\u0627 \u0637\u0631\u06cc\u0642\u06c1 \u06a9\u06cc\u0627 \u06c1\u06d2\u060c \u0627\u0648\u0631 \u0631\u0648\u0632\u0645\u0631\u06c1 \u0648\u0631\u06a9 \u0641\u0644\u0648 \u06a9\u06cc\u0633\u06d2 \u0628\u0646\u0627\u06cc\u0627 \u062c\u0627 \u0633\u06a9\u062a\u0627 \u06c1\u06d2\u06d4</p>
+<img alt="Israr Tool Zone App Store" title="Israr Tool Zone App Store" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgprLW33dTNbEdTbqK89rQLCvDKfvckJ2jPaU_XrbBmNWqbPLWb1O0KrtlpjvzkJt1oER4L254Y22NKrDK_zyoN4fD02eHYx7QOLAsDS3tklmFOCoCRCjFEvEZvvlYV2h_UdEBab_bYpUpFZFnMkpGUSmhbY7PnJVjxhldx4kSavMfLH8x_cXin497dPOY/s1008/114016.png" style="width:100%;max-width:960px;height:auto;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,0.3);margin:14px auto 18px;display:block;" />
+<h3>\u06f1. \u0627\u0633\u0631\u0627\u0631 \u0679\u0648\u0644 \u0632\u0648\u0646 \u0627\u06cc\u067e \u0627\u0633\u0679\u0648\u0631 \u06a9\u06cc\u0627 \u06c1\u06d2\u061f</h3><hr />
+<p>\u06cc\u06c1 \u0645\u0641\u062a \u0679\u0648\u0644\u0632 \u06a9\u06cc \u0688\u0627\u0626\u0631\u06cc\u06a9\u0679\u0631\u06cc \u0627\u0648\u0631 \u0644\u0627\u0646\u0686\u0631 \u06c1\u06d2\u06d4 \u06c1\u0631 \u0679\u0648\u0644 \u0627\u06cc\u06a9 \u06a9\u0627\u0631\u0688 \u06a9\u06cc \u0634\u06a9\u0644 \u0645\u06cc\u06ba \u062f\u06a9\u06be\u062a\u0627 \u06c1\u06d2 \u2014 \u0639\u0646\u0648\u0627\u0646\u060c \u062a\u0635\u0648\u06cc\u0631\u060c \u0648\u06cc\u0648\u0632\u060c \u0622\u0646 \u0644\u0627\u0626\u0646/\u0627\u06cc\u06a9\u0679\u0648 \u06cc\u0648\u0632\u0631\u0632\u060c \u0648\u0632\u0679 \u0627\u0648\u0631 APK \u0628\u0679\u0646 \u06a9\u06d2 \u0633\u0627\u062a\u06be\u06d4 \u0648\u0632\u0679 \u0633\u06d2 \u0648\u06cc\u0628 \u0648\u0631\u0698\u0646\u060c APK \u0633\u06d2 \u0622\u0641 \u0644\u0627\u0626\u0646 \u0648\u0631\u0698\u0646 \u0645\u0644\u062a\u0627 \u06c1\u06d2\u06d4 \u0688\u0627\u0631\u06a9/\u0644\u0627\u0626\u0679 \u0645\u0648\u0688\u060c \u0645\u062a\u0639\u062f\u062f \u062a\u06be\u06cc\u0645\u0632\u060c \u0633\u0631\u0686 \u0627\u0648\u0631 \u0633\u0627\u0631\u0679\u0646\u06af \u062f\u0633\u062a\u06cc\u0627\u0628 \u06c1\u06cc\u06ba\u06d4</p>
+<ul>
+  <li><strong>70+ \u0645\u0641\u062a \u0679\u0648\u0644\u0632:</strong> \u0628\u0644\u0627\u06af\u0631\u060c SEO\u060c HTML\u060c \u0627\u0645\u06cc\u062c\u060c \u0679\u06cc\u06a9\u0633\u0679\u060c \u0627\u0633\u0679\u0688\u06cc \u0679\u0648\u0644\u0632 \u0627\u06cc\u06a9 \u062c\u06af\u06c1\u06d4</li>
+  <li><strong>\u0628\u063a\u06cc\u0631 \u0633\u0627\u0626\u0646 \u0627\u067e / \u0628\u063a\u06cc\u0631 \u0627\u062f\u0627\u0626\u06cc\u06af\u06cc:</strong> \u0628\u0631\u0627\u06c1 \u0631\u0627\u0633\u062a \u0628\u0631\u0627\u0624\u0632\u0631 \u0627\u0633\u062a\u0639\u0645\u0627\u0644 + APK \u0622\u0641 \u0644\u0627\u0626\u0646\u06d4</li>
+  <li><strong>\u0645\u0648\u0628\u0627\u0626\u0644 \u0641\u0631\u0633\u0679:</strong> \u06a9\u0627\u0631\u0688\u0632\u060c \u0633\u0631\u0686\u060c \u0688\u0631\u0627\u0648\u0631 \u0627\u0646\u06af\u0648\u0679\u06be\u06d2 \u0633\u06d2 \u0622\u0633\u0627\u0646\u06d4</li>
+  <li><strong>\u0630\u0627\u062a\u06cc \u0648\u0627\u0644\u0679:</strong> \u067e\u0631\u0627\u0626\u06cc\u0648\u06cc\u0679 \u06a9\u0627\u0631\u0688\u0632\u060c \u067e\u06cc\u0679\u0631\u0646 \u0644\u0627\u06a9\u060c \u0631\u06cc\u06a9\u0648\u0631\u06cc\u060c \u0628\u06cc\u06a9 \u0627\u067e\u06d4</li>
+</ul>
+<blockquote><strong>\u0679\u067e:</strong> \u067e\u06c1\u0644\u06d2 \u0633\u0631\u0686 \u0633\u06d2 \u06a9\u0627\u0645 \u062a\u0644\u0627\u0634 \u06a9\u0631\u06cc\u06ba\u060c \u0648\u0632\u0679 \u062f\u0628\u0627\u0626\u06cc\u06ba\u060c \u067e\u06be\u0631 \u0633\u06cc\u0648 \u06cc\u0627 APK \u0622\u0632\u0645\u0627\u0626\u06cc\u06ba\u06d4</blockquote>
+<h3>\u06f2. \u0627\u0646\u0679\u0631\u0641\u06cc\u0633 \u0627\u0648\u0631 \u0646\u06cc\u0648\u06cc\u06af\u06cc\u0634\u0646</h3><hr />
+<p>\u06c1\u06cc\u0688\u0631\u060c VIP \u0628\u0679\u0646\u0632\u060c \u0633\u0631\u0686 \u0628\u0627\u0631\u060c \u0633\u0627\u0631\u0679 \u0679\u06cc\u0628\u0632 (Recent/Top/Ranking/Activity)\u060c \u0679\u0648\u0644\u0632 \u06af\u0631\u0688 \u0627\u0648\u0631 \u0641\u0648\u0679\u0631\u06d4 \u0633\u0627\u0626\u06cc\u0688 \u0688\u0631\u0627\u0648\u0631 \u0633\u06d2 Home\u060c Saved\u060c History\u060c Private\u060c Lock\u060c Category\u06d4 \u0645\u0648\u0628\u0627\u0626\u0644 \u0628\u06cc\u06a9 \u0628\u0679\u0646 APK/Visit \u0633\u06d2 Home \u06a9\u0627\u0631\u0688\u0632 \u067e\u0631 \u0648\u0627\u067e\u0633 \u0644\u0627\u062a\u0627 \u06c1\u06d2\u06d4</p>
+<ul>
+  <li><strong>\u0633\u0631\u0686:</strong> \u0644\u0627\u0626\u06cc\u0648 \u0641\u0644\u0679\u0631 + \u0633\u0631\u0686 \u06c1\u0633\u0679\u0631\u06cc\u06d4</li>
+  <li><strong>\u0633\u0627\u0631\u0679:</strong> Recent\u060c Top\u060c Ranking\u060c Activity\u06d4</li>
+  <li><strong>\u062a\u06be\u06cc\u0645:</strong> \u0645\u062a\u0639\u062f\u062f \u0631\u0646\u06af + Dark/Light \u0645\u062d\u0641\u0648\u0638\u06d4</li>
+</ul>
+<h3>\u06f3. \u06a9\u0627\u0631\u0688\u0632\u060c \u0633\u06cc\u0648\u0688\u060c \u06c1\u0633\u0679\u0631\u06cc</h3><hr />
+<p>\u06c1\u0631 \u06a9\u0627\u0631\u0688 \u067e\u0631 Visit\u060c APK\u060c Save\u06d4 Saved \u0645\u06cc\u06ba \u0628\u064f\u06a9 \u0645\u0627\u0631\u06a9\u0633\u060c History \u0645\u06cc\u06ba \u062d\u0627\u0644\u06cc\u06c1\u06d4 Mark Delete / All Delete \u0633\u06d2 \u0627\u0646\u062a\u0638\u0627\u0645\u06d4</p>
+<ul>
+  <li><strong>Visit:</strong> \u0627\u0646 \u0627\u06cc\u067e \u067e\u0631\u06cc\u0648\u06cc\u0648 + Open Browser + URL Copy + Info\u06d4</li>
+  <li><strong>APK:</strong> \u067e\u0631\u0648\u06af\u0631\u06cc\u0633 \u0628\u0627\u0631 \u06a9\u06d2 \u0628\u0639\u062f \u0627\u0635\u0644 \u0688\u0627\u0624\u0646 \u0644\u0648\u0688 \u0644\u0646\u06a9\u06d4</li>
+  <li><strong>Save/History:</strong> \u0644\u0648\u06a9\u0644 \u0627\u0633\u0679\u0648\u0631\u06cc\u062c \u0645\u06cc\u06ba \u0645\u062d\u0641\u0648\u0638\u06d4</li>
+</ul>
+<h3>\u06f4. \u067e\u0631\u0627\u0626\u06cc\u0648\u06cc\u0679 \u06a9\u0627\u0631\u0688\u0632 \u0627\u0648\u0631 \u067e\u06cc\u0679\u0631\u0646 \u0644\u0627\u06a9</h3><hr />
+<p>\u06a9\u0633\u0679\u0645 \u0644\u0646\u06a9\u0633 \u0645\u062d\u0641\u0648\u0638 \u06a9\u0631\u06cc\u06ba\u06d4 \u0631\u06cc\u06a9\u0648\u0631\u06cc\u060c JSON \u0628\u06cc\u06a9 \u0627\u067e\u060c \u0627\u0645\u067e\u0648\u0631\u0679\u06d4 \u067e\u06cc\u0679\u0631\u0646 \u0644\u0627\u06a9 (3\u00d73) \u067e\u0631\u0627\u0626\u06cc\u0648\u06cc\u0679 \u0688\u06cc\u0679\u0627 \u0645\u062d\u0641\u0648\u0638 \u0631\u06a9\u06be\u062a\u0627 \u06c1\u06d2\u06d4</p>
+<ul>
+  <li><strong>\u067e\u0631\u0627\u0626\u06cc\u0648\u06cc\u0679:</strong> Create\u060c Recovery\u060c Backup\u060c Import\u06d4</li>
+  <li><strong>\u0644\u0627\u06a9:</strong> \u067e\u06cc\u0679\u0631\u0646 \u0633\u06cc\u0679/\u0627\u0646 \u0644\u0627\u06a9\u061b \u063a\u0644\u0637 \u067e\u0631 \u0634\u06cc\u06a9\u06d4</li>
+</ul>
+<h3>\u06f5. APK\u060c \u0648\u0632\u0679\u060c \u062a\u06be\u06cc\u0645\u060c \u0648\u0631\u06a9 \u0641\u0644\u0648</h3><hr />
+<p>APK \u0648\u06cc\u0648 \u0645\u06cc\u06ba \u0688\u0627\u0624\u0646 \u0644\u0648\u0688 \u067e\u0631\u0648\u06af\u0631\u06cc\u0633 \u0627\u0648\u0631 \u0634\u06cc\u0626\u0631\u06d4 Visit \u0645\u06cc\u06ba iframe \u0627\u0648\u0631 \u0641\u0627\u0644 \u0628\u06cc\u06a9\u06d4 \u062a\u06be\u06cc\u0645 \u0633\u0627\u0626\u06cc\u06a9\u0644 \u0627\u0648\u0631 \u0688\u0627\u0631\u06a9 \u0645\u0648\u0688\u06d4 \u0631\u0648\u0632\u0627\u0646\u06c1: Saved \u0686\u06cc\u06a9 \u2192 2\u20133 \u06a9\u0627\u0645 \u2192 \u06c1\u0641\u062a\u06c1 \u0648\u0627\u0631 \u0635\u0641\u0627\u0626\u06cc\u06d4</p>
+<blockquote><strong>\u0622\u062e\u0631\u06cc \u0628\u0627\u062a:</strong> \u0628\u0627\u0642\u0627\u0639\u062f\u06c1 \u0627\u0633\u062a\u0639\u0645\u0627\u0644 \u0633\u06d2 \u06c1\u06cc \u0679\u0648\u0644\u0632 \u06a9\u0627 \u062d\u0642\u06cc\u0642\u06cc \u0641\u0627\u0626\u062f\u06c1 \u0645\u0644\u062a\u0627 \u06c1\u06d2\u06d4 \u0646\u0638\u0627\u0645 \u0633\u0627\u062f\u06c1 \u0631\u06a9\u06be\u06cc\u06ba\u06d4</blockquote>
+<p style="margin-top:16px;"><strong>\u0627\u0633\u0631\u0627\u0631 \u0679\u0648\u0644 \u0632\u0648\u0646</strong> \u00a9 2024-2026\u06d4 <a href="https://www.technoisrar.in/" target="_blank" rel="noopener noreferrer">www.technoisrar.in</a></p>
+`;
+
+  var romanContent = null;
+  var currentLang = "roman";
+
+  function applyLang(lang) {
+    var body = document.getElementById("vgArticleBody");
+    var title = document.getElementById("vgArticleTitle");
+    if (!body) return;
+
+    if (romanContent === null) {
+      romanContent = body.innerHTML;
+    }
+
+    currentLang = lang || "roman";
+    if (currentLang === "roman") {
+      body.innerHTML = romanContent;
+      body.setAttribute("dir", "ltr");
+      if (title) title.textContent = TITLE.roman;
+    } else if (currentLang === "roman_hindi") {
+      body.innerHTML = CONTENT_ROMAN_HINDI;
+      body.setAttribute("dir", "ltr");
+      if (title) title.textContent = TITLE.roman_hindi;
+    } else if (currentLang === "hindi") {
+      body.innerHTML = CONTENT_HINDI;
+      body.setAttribute("dir", "ltr");
+      if (title) title.textContent = TITLE.hindi;
+    } else if (currentLang === "english") {
+      body.innerHTML = CONTENT_ENGLISH;
+      body.setAttribute("dir", "ltr");
+      if (title) title.textContent = TITLE.english;
+    } else if (currentLang === "urdu") {
+      body.innerHTML = CONTENT_URDU;
+      body.setAttribute("dir", "rtl");
+      if (title) title.textContent = TITLE.urdu;
+    }
+
+    /* Stay in current scroll position on language change */
+  }
+
+  function goHomeRefresh() {
+    try {
+      if (typeof window.bstForceHome === "function") {
+        window.bstForceHome();
+        return;
+      }
+    } catch (e) {}
+    try {
+      if (typeof switchView === "function") {
+        switchView("home");
+        return;
+      }
+    } catch (e2) {}
+    try {
+      var home = document.getElementById("view-home");
+      if (home) {
+        document.querySelectorAll(".bst-subpage-container").forEach(function(v) {
+          v.classList.remove("active");
+        });
+        home.classList.add("active");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        window.location.reload();
+      }
+    } catch (e3) {
+      window.location.reload();
+    }
+  }
+
+  function initLangDropdown() {
+    var btn = document.getElementById("vgLangBtn");
+    var list = document.getElementById("vgLangList");
+    var dd = document.getElementById("vgLangDd");
+    if (!btn || !list) return;
+
+    var body = document.getElementById("vgArticleBody");
+    if (body && romanContent === null) {
+      romanContent = body.innerHTML;
+    }
+
+    btn.addEventListener("click", function(e) {
+      e.stopPropagation();
+      var open = list.classList.toggle("open");
+      btn.classList.toggle("open", open);
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+
+    list.querySelectorAll(".vg-lang-item").forEach(function(item) {
+      item.addEventListener("click", function(e) {
+        e.stopPropagation();
+        list.querySelectorAll(".vg-lang-item").forEach(function(i) { i.classList.remove("active"); });
+        item.classList.add("active");
+        btn.textContent = item.textContent.trim();
+        list.classList.remove("open");
+        btn.classList.remove("open");
+        btn.setAttribute("aria-expanded", "false");
+        applyLang(item.getAttribute("data-lang") || "roman");
+      });
+    });
+
+    document.addEventListener("click", function(e) {
+      if (dd && !dd.contains(e.target)) {
+        list.classList.remove("open");
+        btn.classList.remove("open");
+        btn.setAttribute("aria-expanded", "false");
+      }
+    });
+  }
+
+  function initHeaderRefresh() {
+    function bind(el) {
+      if (!el) return;
+      el.addEventListener("click", function(e) {
+        e.preventDefault();
+        goHomeRefresh();
+      });
+      el.addEventListener("keydown", function(e) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          goHomeRefresh();
+        }
+      });
+    }
+    bind(document.getElementById("mainAppTitle"));
+    bind(document.getElementById("mainAppSub"));
+  }
+
+  function boot() {
+    initLangDropdown();
+    initHeaderRefresh();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot);
+  } else {
+    boot();
+  }
 })();
