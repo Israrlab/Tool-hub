@@ -1,5 +1,5 @@
 
-(function () {
+(unction () {
   "use strict";
 
   /* STATE STORAGE */
