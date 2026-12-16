@@ -1,4 +1,3 @@
-
 (function () {
   "use strict";
 
@@ -410,25 +409,24 @@
       }
     });
 
-    /* APK BUTTON: Spins circle directly on the APK button for 1s, then opens APK Store page */
-    var apkLink = document.createElement("button");
-    apkLink.type = "button";
+    /* APK BUTTON: Direct APK download using the card's apkUrl (no extra page) */
+    var apkHref = (item.apkUrl && String(item.apkUrl).trim() && String(item.apkUrl).trim() !== "#")
+      ? String(item.apkUrl).trim()
+      : "";
+
+    var apkLink = document.createElement("a");
     apkLink.className = "bst-apk-btn";
+    apkLink.href = apkHref || "#";
     apkLink.textContent = "APK";
     apkLink.addEventListener("click", function(e) {
       e.preventDefault();
       e.stopPropagation();
       handleToolClick(item);
-      if (apkLink._bstSpinTimer) {
-        clearTimeout(apkLink._bstSpinTimer);
-        apkLink._bstSpinTimer = null;
+      if (!apkHref) {
+        alert("Is tool ka APK link abhi available nahi hai. Jald hi add kiya jayega.");
+        return;
       }
-      apkLink.classList.add("bst-apk-spinning");
-      apkLink._bstSpinTimer = setTimeout(function() {
-        apkLink._bstSpinTimer = null;
-        apkLink.classList.remove("bst-apk-spinning");
-        openApkStoreView(item);
-      }, 1000);
+      triggerDirectApkDownload(apkHref, item.title);
     });
 
     actionRow.appendChild(link);
@@ -440,42 +438,8 @@
     card.appendChild(imageWrapper);
     card.appendChild(content);
 
-    card.addEventListener("click", function() {
-      document.querySelectorAll(".bst-item-container.bst-card-glow").forEach(function(el) {
-        if (el !== card) el.classList.remove("bst-card-glow");
-      });
-      card.classList.add("bst-card-glow");
-      if (card._glowTimer) clearTimeout(card._glowTimer);
-      card._glowTimer = setTimeout(function() {
-        card.classList.remove("bst-card-glow");
-      }, 1400);
-    });
-
     return card;
   }
-
-  /* THEME SYNC HELPER (Auto-matches host tool's active theme CSS variables) */
-  function syncCardThemeVariables() {
-    try {
-      var rootStyle = document.documentElement.style;
-      var sources = [document.documentElement];
-      if (window.parent && window.parent !== window && window.parent.document) {
-        sources.unshift(window.parent.document.documentElement);
-      }
-      var vars = ["--accent", "--accent-light", "--accent-rgb", "--header-bg", "--border", "--card-bg", "--btn-bg", "--panel-bg", "--bg", "--text", "--muted"];
-      vars.forEach(function(v) {
-        for (var i = 0; i < sources.length; i++) {
-          var val = getComputedStyle(sources[i]).getPropertyValue(v).trim();
-          if (val && sources[i] !== document.documentElement) {
-            rootStyle.setProperty(v, val);
-            break;
-          }
-        }
-      });
-    } catch (e) {}
-  }
-  syncCardThemeVariables();
-  window.addEventListener("storage", syncCardThemeVariables);
 
   /* SMART SINGLE-LINE FULL PAGINATION (Prev | 1 2 3 4 5 6 7 | Next - sliding window) */
   function renderPagination(totalPages) {
@@ -764,17 +728,8 @@
   }
 
   /* SEARCH & SORT LISTENERS */
-  searchInput.addEventListener("focus", function() {
-    searchInput.classList.add("bst-search-glow"); if (searchInput.parentElement) searchInput.parentElement.classList.add("bst-search-glow");
-    openSearchHistory();
-  });
-  searchInput.addEventListener("blur", function() {
-    searchInput.classList.remove("bst-search-glow"); if (searchInput.parentElement) searchInput.parentElement.classList.remove("bst-search-glow");
-  });
-  searchInput.addEventListener("click", function() {
-    searchInput.classList.add("bst-search-glow"); if (searchInput.parentElement) searchInput.parentElement.classList.add("bst-search-glow");
-    openSearchHistory();
-  });
+  searchInput.addEventListener("focus", openSearchHistory);
+  searchInput.addEventListener("click", openSearchHistory);
   searchInput.addEventListener("input", function () {
     searchQuery = searchInput.value.trim();
     currentPage = 1;
@@ -859,222 +814,6 @@
     });
   });
 
-
-  var viewHomeEl = document.getElementById("view-home");
-  var viewApkStoreEl = document.getElementById("view-apk-store");
-  var apkStoreBackBtn = document.getElementById("apk-store-back-btn");
-  var isApkViewOpen = false;
-
-
-  /* PER-APP ~200-WORD ARTICLE GENERATOR INSIDE SCRIPT (What it is, How to use, Benefits) */
-  function buildApp200WordArticle(item) {
-    var rawTitle = (item && item.title) ? String(item.title).trim() : "Israr Tool Zone App";
-    var cleanName = rawTitle.replace(/&#8211;|&#x2013;|&ndash;|–/gi, "-").replace(/&#8212;|&#x2014;|&mdash;|—/gi, "-").trim();
-    var lower = cleanName.toLowerCase();
-
-    var categoryFocus = "daily digital utility aur online productivity";
-    var howToSteps = "Open karne ke baad apna input ya zaroori details enter karein, option chunein aur ek tap mein instant result ya output tayar karein.";
-    var keyBenefits = "Bina kisi login ya paid charge ke tez kaam, kam data kharch, smooth mobile performance aur offline APK ke zariye aasan home-screen access milta hai.";
-
-    if (lower.indexOf("scrolling text") !== -1) {
-      categoryFocus = "live line-by-line scrolling text aur teleprompter/video text creation";
-      howToSteps = "Apni lines ya script paste karein, scroll speed aur text style set karein, aur live preview dekhte hue video recording ya presentation ke liye turant chalaayein.";
-      keyBenefits = "Bina mehenge video editor ke aasani se smooth scrolling lines banti hain, creators ka waqt bachta hai aur mobile par bilkul free kaam hota hai.";
-    } else if (lower.indexOf("app store") !== -1) {
-      categoryFocus = "70+ free web tools aur unke official Android APK ko ek jagah kholne aur manage karne";
-      howToSteps = "Search bar mein tool ka naam likhein ya Recent, Top, Ranking aur Activity tabs se list dekhein, phir Visit se web tool ya APK se offline app kholein.";
-      keyBenefits = "Alag-alag sites par bhatkne ki zarurat nahi padti, sabhi tools ek hi jagah milte hain aur offline APK se daily kaam tez aur aasan ho jata hai.";
-    } else if (lower.indexOf("html") !== -1 || lower.indexOf("code") !== -1 || lower.indexOf("button") !== -1 || lower.indexOf("shadow") !== -1 || lower.indexOf("border") !== -1 || lower.indexOf("gradient") !== -1 || lower.indexOf("transform") !== -1 || lower.indexOf("favicon") !== -1) {
-      categoryFocus = "web design, HTML/CSS code preview aur custom styling generation";
-      howToSteps = "Apna HTML ya CSS code paste karein ya slider aur style options adjust karein, live preview dekhein aur ready code ko ek click mein copy karein.";
-      keyBenefits = "Blogger aur web developers ko real-time visual output dikhta hai, coding errors jaldi pakad mein aate hain aur design kaam bina kisi software ke ho jata hai.";
-    } else if (lower.indexOf("quran") !== -1 || lower.indexOf("hijri") !== -1 || lower.indexOf("quiz") !== -1 || lower.indexOf("word counter") !== -1 || lower.indexOf("age") !== -1 || lower.indexOf("bijli") !== -1 || lower.indexOf("loan") !== -1 || lower.indexOf("unit converter") !== -1) {
-      categoryFocus = "study, date/calculation conversion aur rozmarra ke smart calculators";
-      howToSteps = "Zaroori value, date, text ya number daalein aur turant accurate calculation, conversion ya reading result screen par dekhein.";
-      keyBenefits = "Lamba manual hisab ya alag-alag apps install karne ki zarurat nahi rehti, har calculation aur study helper ek click mein mil jata hai.";
-    } else if (lower.indexOf("ai") !== -1) {
-      categoryFocus = "AI text-to-image art, creative prompts aur smart content generation";
-      howToSteps = "Apna prompt ya vichar likhein, style ya mode chunein aur generate button dabayein taaki naye creative visuals ya ideas turant mil sakein.";
-      keyBenefits = "Creators, bloggers aur designers ko kam waqt mein naye creative concepts milte hain aur bina kisi heavy setup ke kaam aage badhta hai.";
-    } else if (lower.indexOf("image") !== -1 || lower.indexOf("compress") !== -1 || lower.indexOf("crop") !== -1 || lower.indexOf("thumbnail") !== -1) {
-      categoryFocus = "image compression, cropping aur media asset taiyar karne";
-      howToSteps = "Apni image ya link select karein, zaroori size, crop ya quality set karein aur processed image ko turant apne phone mein download karein.";
-      keyBenefits = "Website ki loading speed badhane ke liye photo size kam hota hai, storage aur mobile data bachta hai aur kaam bina kisi app ke ho jata hai.";
-    } else if (lower.indexOf("keyword") !== -1 || lower.indexOf("meta") !== -1 || lower.indexOf("robots") !== -1 || lower.indexOf("adsense") !== -1 || lower.indexOf("privacy") !== -1 || lower.indexOf("terms") !== -1 || lower.indexOf("disclaimer") !== -1 || lower.indexOf("about") !== -1 || lower.indexOf("contact") !== -1 || lower.indexOf("cookie") !== -1) {
-      categoryFocus = "SEO optimization, blogging tools aur website ke zaroori pages/policies banane";
-      howToSteps = "Apni site ka naam, topic ya keyword enter karein, zaroori fields bharein aur ready SEO tags, keywords ya website page code ko copy karein.";
-      keyBenefits = "Bloggers aur website owners ka bahut saara likhne aur dhoondhne ka waqt bachta hai aur unki site ke liye zaroori SEO/legal setup aasaan ho jata hai.";
-    } else if (lower.indexOf("youtube") !== -1) {
-      categoryFocus = "YouTube channel growth, tags/metadata aur earning estimation";
-      howToSteps = "Video topic ya details daalein, tags, thumbnail ya estimate check karein aur tayar data ko copy karke apne video upload mein use karein.";
-      keyBenefits = "Creators ko video optimization aur planning mein seedhi madad milti hai, jisse kaam tez aur zyada organized tareeke se hota hai.";
-    } else if (lower.indexOf("url") !== -1 || lower.indexOf("paste") !== -1 || lower.indexOf("email") !== -1 || lower.indexOf("password") !== -1 || lower.indexOf("ifsc") !== -1 || lower.indexOf("whatsapp") !== -1 || lower.indexOf("speed") !== -1) {
-      categoryFocus = "fast link sharing, security, banking/network check aur daily utility";
-      howToSteps = "Apna link, text, number ya bank code enter karein aur turant short link, secure output ya jaankari hasil karke share ya copy karein.";
-      keyBenefits = "Rozana ke chhote-bade kaam secondon mein poore hote hain, alag-alag heavy apps ki zarurat nahi padti aur mobile par kaam smooth chalta hai.";
-    }
-
-    var safeName = escapeHTML(cleanName);
-    var safeFocus = escapeHTML(categoryFocus);
-    var safeHow = escapeHTML(howToSteps);
-    var safeBenefits = escapeHTML(keyBenefits);
-
-    var mainHtml =
-      '<p style="margin-top:0;"><strong>' + safeName + ' Kya Hai?</strong> ' + safeName + ' Israr Tool Zone ka ek behad upyogi aur free tool hai, jo khaas taur par ' + safeFocus + ' ke liye banaya gaya hai. Iska official APK version aapko is suvidha ka tez, clean aur mobile-friendly anubhav deta hai taaki aap browser tabs ki bheed ke bina seedha apne kaam par dhyan de sakein.</p>' +
-      '<p><strong>Kaise Use Kiya Jata Hai?</strong> ' + safeHow + ' Agar aap is tool ka official APK install karte hain, to phone ki home screen par icon ban jata hai jahan se aap ek tap mein app khol sakte hain. Zarurat padne par neeche diye gaye <strong>Download APK</strong> button se file download karein, <strong>Visit</strong> se web version dekhein ya <strong>Share</strong> se doston ko bhejein.</p>' +
-      '<p style="margin-bottom:0;"><strong>Iske Fayde Kya Hain?</strong> ' + safeBenefits + ' Iske alawa native app interface slow internet par bhi smooth chalta hai, koi signup ya login nahi maangta aur rozana ke kaam ko aasan aur bharosemand banata hai.</p>';
-
-    var shortHtml =
-      '<p style="margin:0;"><strong>' + safeName + '</strong> ka yeh APK summary guide aapko batata hai ki yeh tool ' + safeFocus + ' mein kaise kaam karta hai. Ise use karne ke liye bas tool kholein, apni zarurat ke mutabik details bharein aur instant output lein. Iske sabse bade fayde mein free access, tez speed, aasan mobile layout aur offline suvidha shamil hai. Direct <strong>Download APK</strong> dabayein, web version ke liye <strong>Visit</strong> chunein aur share karne ke liye <strong>Share</strong> button ka istemal karein.</p>';
-
-    return { mainHtml: mainHtml, shortHtml: shortHtml };
-  }
-
-  function openApkStoreView(item) {
-    if (!viewHomeEl || !viewApkStoreEl) return;
-    isApkViewOpen = true;
-    viewHomeEl.classList.remove("active");
-    viewHomeEl.style.display = "none";
-    viewApkStoreEl.classList.add("active");
-    viewApkStoreEl.style.display = "block";
-
-    var toolName = (item && item.title) ? String(item.title).trim() : "Israr Tool Zone Tool";
-    var toolUrl = (item && item.url && String(item.url).trim()) ? String(item.url).trim() : "#";
-    var apkHref = (item && item.apkUrl && String(item.apkUrl).trim() && String(item.apkUrl).trim() !== "#")
-      ? String(item.apkUrl).trim()
-      : "";
-
-    var toolNameEl = document.getElementById("apk-store-tool-name");
-    var dynArticleEl = document.getElementById("apk-dynamic-article-body");
-    var dynShortEl = document.getElementById("apk-dynamic-short-body");
-    var downloadBtn = document.getElementById("apk-download-btn");
-    var visitBtn = document.getElementById("apk-visit-btn");
-    var shareBtn = document.getElementById("apk-share-btn");
-
-    if (toolNameEl) toolNameEl.textContent = toolName;
-    var builtArticle = buildApp200WordArticle(item);
-    if (dynArticleEl) dynArticleEl.innerHTML = builtArticle.mainHtml;
-    if (dynShortEl) dynShortEl.innerHTML = builtArticle.shortHtml;
-
-    if (downloadBtn) {
-      downloadBtn.href = apkHref || "javascript:void(0)";
-      downloadBtn.onclick = function(e) {
-        e.preventDefault();
-        e.stopPropagation();
-        if (!apkHref) {
-          alert("Is tool ka APK link abhi available nahi hai. Jald hi add kiya jayega.");
-          return;
-        }
-        handleToolClick(item);
-        triggerDirectApkDownload(apkHref, toolName);
-      };
-    }
-
-    if (visitBtn) {
-      visitBtn.href = toolUrl;
-      if (toolUrl && toolUrl !== "#") {
-        visitBtn.target = "_blank";
-        visitBtn.rel = "noopener noreferrer";
-      } else {
-        visitBtn.removeAttribute("target");
-      }
-      visitBtn.onclick = function(e) {
-        handleToolClick(item);
-        if (!toolUrl || toolUrl === "#") {
-          e.preventDefault();
-          alert("Website link abhi available nahi hai.");
-        }
-      };
-    }
-
-    if (shareBtn) {
-      shareBtn.onclick = function(e) {
-        e.preventDefault();
-        e.stopPropagation();
-
-        var pageUrl = "";
-        try {
-          if (window.top && window.top.location && window.top.location.href && window.top.location.href.indexOf("http") === 0) {
-            pageUrl = window.top.location.href.split("?")[0].split("#")[0];
-          }
-        } catch (err) {}
-        if (!pageUrl) {
-          try {
-            if (window.parent && window.parent.location && window.parent.location.href && window.parent.location.href.indexOf("http") === 0) {
-              pageUrl = window.parent.location.href.split("?")[0].split("#")[0];
-            }
-          } catch (err2) {}
-        }
-        if (!pageUrl || pageUrl.indexOf("about:") === 0 || pageUrl.indexOf("srcdoc") !== -1) {
-          pageUrl = (toolUrl && toolUrl !== "#") ? toolUrl : "https://isrartoolzone.blogspot.com/";
-        }
-
-        var cleanToolName = toolName.replace(/&#8211;|&#x2013;|&ndash;|–/gi, "-").replace(/&#8212;|&#x2014;|&mdash;|—/gi, "-");
-        var shareTitle = "Israr Tool Zone App Store - " + cleanToolName;
-        var shareText =
-          shareTitle + "\n\n" +
-          "Israr Tool Zone App Store se free tools ka official APK download karo.\n" +
-          "Offline access, fast performance, home screen icon, secure download.\n\n" +
-          "Tool: " + cleanToolName + "\n\n" +
-          "Link:\n" + pageUrl;
-
-        function openWhatsApp() {
-          window.open("https://wa.me/?text=" + encodeURIComponent(shareText), "_blank");
-        }
-
-        if (navigator.share) {
-          var data = { title: shareTitle, text: shareText, url: pageUrl };
-          if (navigator.canShare && !navigator.canShare(data)) {
-            data = { text: shareText };
-          }
-          navigator.share(data).catch(function(err) {
-            if (err && err.name === "AbortError") return;
-            navigator.share({ text: shareText }).catch(function() {
-              openWhatsApp();
-            });
-          });
-        } else {
-          openWhatsApp();
-        }
-      };
-    }
-
-    try {
-      window.history.pushState({ bstApkOpen: true }, "", buildAppUrl() + "#apk");
-    } catch (err) {}
-
-    try {
-      var panelEl = document.querySelector(".bst-panel");
-      if (panelEl) panelEl.scrollIntoView({ behavior: "smooth", block: "start" });
-    } catch (err) {}
-  }
-
-  function closeApkStoreView(fromPop) {
-    if (!viewHomeEl || !viewApkStoreEl) return;
-    isApkViewOpen = false;
-    viewApkStoreEl.classList.remove("active");
-    viewApkStoreEl.style.display = "none";
-    viewHomeEl.classList.add("active");
-    viewHomeEl.style.display = "block";
-    if (!fromPop) {
-      try {
-        window.history.replaceState({ bstApp: true }, "", buildAppUrl());
-      } catch (err) {}
-    }
-  }
-
-  if (apkStoreBackBtn) {
-    apkStoreBackBtn.addEventListener("click", function() {
-      closeApkStoreView(false);
-    });
-  }
-
-  window.addEventListener("popstate", function() {
-    if (isApkViewOpen) {
-      closeApkStoreView(true);
-    }
-  });
-
   /* INITIAL RENDER */
   updateURLState();
   renderPage();
@@ -1093,4 +832,5 @@ setTimeout(function(){
     }else{for(var i=0;i<n.childNodes.length;i++){fix(n.childNodes[i]);}}
   }
   fix(document.body);
+  setInterval(function(){fix(document.body);},800);
 },500);
