@@ -14,10 +14,6 @@
   --muted: #b8c0d0;
   --border: rgba(255, 147, 40, 0.23);
   --highlight-green: #00ff66;
-  --accent: #e95a00;
-  --accent-light: #f19459;
-  --accent-rgb: 233, 90, 0;
-  --header-bg: linear-gradient(115deg, #e95a00 0%, #ff8500 45%, #ffb347 100%);
 }
 
 body.light-mode {
@@ -139,45 +135,29 @@ a {
   align-items: stretch;
   width: 100%;
   position: relative;
-  background: var(--card-bg);
-  border: 1px solid rgba(var(--accent-rgb, 233, 90, 0), 0.22);
-  border-radius: 9px;
-  transition: border-color 0.3s ease, box-shadow 0.3s ease;
-}
-
-.bst-search-control:focus-within,
-.bst-search-control.bst-search-glow {
-  border-color: rgba(var(--accent-rgb, 233, 90, 0), 0.78);
-  box-shadow:
-    0 0 12px rgba(var(--accent-rgb, 233, 90, 0), 0.34),
-    0 0 24px rgba(var(--accent-rgb, 233, 90, 0), 0.16);
 }
 
 .bst-search-control input {
   min-width: 0;
   flex: 1;
-  padding-right: 44px;
-  background: transparent !important;
-  border: 0 !important;
-  box-shadow: none !important;
+  padding-right: 52px;
 }
 
 .bst-search-submit {
   position: absolute;
-  top: 3px;
-  right: 3px;
-  bottom: 3px;
-  width: 34px;
-  border: 1px solid rgba(var(--accent-rgb, 233, 90, 0), 0.25);
-  border-radius: 7px;
-  background: var(--card-bg);
-  color: var(--text);
+  top: 4px;
+  right: 4px;
+  bottom: 4px;
+  width: 42px;
+  border: 0;
+  border-radius: 8px;
+  background: linear-gradient(120deg, #ff5e00, #ffad33);
+  color: #fff;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  box-shadow: none;
-  transition: border-color 0.25s ease, color 0.25s ease, background 0.25s ease;
+  box-shadow: 0 2px 8px rgba(255, 110, 0, .22);
 }
 
 .bst-search-submit:active { transform: scale(.96); }
@@ -214,19 +194,23 @@ a {
 
 .bst-search-box input {
   width: 100%;
-  height: 36px;
-  padding: 6px 42px 6px 12px;
+  padding: 12px 14px;
   outline: none;
-  border: 0;
-  border-radius: 9px;
-  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--card-bg);
   color: var(--text);
-  font-size: 13px;
-  box-sizing: border-box;
+  font-size: 14px;
+  transition: border-color 0.2s, box-shadow 0.2s;
 }
 
 .bst-search-box input::placeholder {
-  color: var(--muted, #929caf);
+  color: #929caf;
+}
+
+.bst-search-box input:focus {
+  border-color: var(--orange);
+  box-shadow: 0 0 0 3px rgba(255, 138, 0, 0.11);
 }
 
 .bst-sort-box {
@@ -255,7 +239,7 @@ a {
 .bst-sort-box button.active,
 .bst-sort-box button:hover {
   border-color: transparent;
-  background: var(--header-bg, linear-gradient(120deg, #ff5e00, #ffad33));
+  background: linear-gradient(120deg, #ff5e00, #ffad33);
   color: #fff;
 }
 
@@ -275,28 +259,26 @@ a {
   box-sizing: border-box;
 }
 
-/* TOOL CARD (Smooth theme-matched soft glow on click; zero button interference) */
+/* TOOL CARD */
 .bst-item-container {
   min-width: 0;
   overflow: hidden;
-  border: 1px solid rgba(var(--accent-rgb, 233, 90, 0), 0.24);
+  border: 1px solid rgba(255, 145, 30, 0.19);
   border-radius: 13px;
   background: var(--card-bg);
   position: relative;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22), 0 1px 4px rgba(var(--accent-rgb, 233, 90, 0), 0.08);
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-tap-highlight-color: transparent;
-  touch-action: manipulation;
-  transition: border-color 0.35s ease, box-shadow 0.35s ease;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22), 0 1px 4px rgba(255, 133, 0, 0.08);
+  transition:
+    transform 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    background 0.3s ease;
 }
 
-.bst-item-container.bst-card-glow {
-  border-color: rgba(var(--accent-rgb, 233, 90, 0), 0.85);
-  box-shadow:
-    0 0 14px rgba(var(--accent-rgb, 233, 90, 0), 0.42),
-    0 0 28px rgba(var(--accent-rgb, 233, 90, 0), 0.22),
-    inset 0 0 10px rgba(var(--accent-rgb, 233, 90, 0), 0.12);
+.bst-item-container:hover {
+  transform: translateY(-3px);
+  border-color: rgba(255, 165, 70, 0.75);
+  box-shadow: 0 10px 28px rgba(255, 112, 0, 0.18), 0 4px 12px rgba(0, 0, 0, 0.25);
 }
 
 .bst-panel-image-wrapper {
@@ -425,68 +407,39 @@ body.light-mode .bst-card-stats {
   50% { opacity: 1; transform: scale(1.2); }
 }
 
-.bst-panel-image-wrapper,
-.bst-item-title,
-.bst-card-stats {
-  pointer-events: auto;
-  cursor: pointer;
-}
-
 .bst-card-action-row {
   display: flex;
   gap: 8px;
   width: 100%;
   margin-top: 2px;
-  position: relative;
-  z-index: 10;
-  pointer-events: auto;
 }
 a.bst-image-title-overlay,
-a.bst-apk-btn,
-button.bst-apk-btn {
+a.bst-apk-btn {
   display: flex;
   flex: 1;
   align-items: center;
   justify-content: center;
   padding: 9px 6px;
-  border: none;
   border-radius: 8px;
   color: #fff;
   text-align: center;
   text-decoration: none;
-  font-family: inherit;
   font-size: 12px;
   font-weight: 800;
-  cursor: pointer;
-  position: relative;
-  z-index: 11;
-  pointer-events: auto;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-  user-select: none;
-  -webkit-user-select: none;
   box-shadow: 0 3px 9px rgba(255, 117, 0, 0.12);
-  transition: opacity 0.15s ease;
+  transition: filter 0.2s ease, transform 0.2s ease;
 }
 a.bst-image-title-overlay {
   background: linear-gradient(120deg, #ff5e00, #ff8500, #ffb347);
 }
-a.bst-apk-btn,
-button.bst-apk-btn {
+a.bst-apk-btn {
   background: linear-gradient(120deg, #1a73e8, #0d47a1, #1565c0);
   box-shadow: 0 3px 9px rgba(26, 115, 232, 0.2);
 }
-a.bst-image-title-overlay:active,
-a.bst-apk-btn:active,
-button.bst-apk-btn:active {
-  opacity: 0.85;
-}
-@media (hover: hover) and (pointer: fine) {
-  a.bst-image-title-overlay:hover,
-  a.bst-apk-btn:hover,
-  button.bst-apk-btn:hover {
-    filter: brightness(1.1);
-  }
+a.bst-image-title-overlay:hover,
+a.bst-apk-btn:hover {
+  filter: brightness(1.12);
+  transform: translateY(-1px);
 }
 
 .bst-empty {
@@ -539,7 +492,7 @@ button.bst-apk-btn:active {
 .bst-pagination-buttons button:hover:not(:disabled),
 .bst-pagination-buttons button.active {
   border-color: transparent;
-  background: var(--header-bg, linear-gradient(120deg, #ff5e00, #ffad33));
+  background: linear-gradient(120deg, #ff5e00, #ffad33);
   color: #fff;
 }
 
@@ -572,7 +525,7 @@ button.bst-apk-btn:active {
   .bst-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 0 2px 14px; }
   .bst-item-content { padding: 9px; }
   .bst-item-title { min-height: 36px; max-height: 36px; font-size: 12px; line-height: 1.45; }
-  a.bst-image-title-overlay, a.bst-apk-btn, button.bst-apk-btn { padding: 8px 5px; font-size: 11px; }
+  a.bst-image-title-overlay, a.bst-apk-btn { padding: 8px 5px; font-size: 11px; }
   .bst-pagination { padding: 4px 2px 12px; }
   .bst-pagination-buttons { gap: 3px; }
   .bst-pagination-buttons button { flex: 1; min-width: 0; padding: 8px 1px; font-size: 11px; }
@@ -581,68 +534,4 @@ button.bst-apk-btn:active {
 
 @media (max-width: 340px) {
   .bst-grid { grid-template-columns: 1fr; }
-}
-/* APK STORE VIEW (CARD APK CLICK PAGE) */
-#view-apk-store.bst-subpage-container {
-  display: none;
-  padding: 12px 10px 20px;
-}
-#view-apk-store.bst-subpage-container.active {
-  display: block;
-}
-.bst-apk-top-bar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 12px;
-  padding-bottom: 10px;
-  border-bottom: 1px solid var(--border);
-}
-.bst-apk-top-title {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 800;
-  color: var(--text);
-}
-.bst-apk-back-btn {
-  padding: 8px 14px;
-  font-size: 12px;
-  font-weight: 800;
-  border-radius: 8px;
-  border: none;
-  cursor: pointer;
-  background: linear-gradient(120deg, #ff5e00, #ff8500, #ffb347);
-  color: #fff;
-  box-shadow: 0 3px 9px rgba(255, 117, 0, 0.2);
-  transition: filter 0.2s ease, transform 0.2s ease;
-}
-.bst-apk-back-btn:hover {
-  filter: brightness(1.1);
-  transform: translateY(-1px);
-}
-
-@keyframes bstApkSpin {
-  to { transform: rotate(360deg); }
-}
-
-.bst-apk-btn.bst-apk-spinning {
-  color: transparent !important;
-  pointer-events: none;
-}
-
-.bst-apk-btn.bst-apk-spinning::after {
-  content: "";
-  position: absolute;
-  width: 15px;
-  height: 15px;
-  top: 50%;
-  left: 50%;
-  margin-top: -7.5px;
-  margin-left: -7.5px;
-  border: 2.2px solid rgba(255, 255, 255, 0.32);
-  border-top-color: #ffffff;
-  border-radius: 50%;
-  animation: bstApkSpin 0.65s linear infinite;
-  box-sizing: border-box;
 }
