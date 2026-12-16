@@ -1,4 +1,4 @@
-
+<style>
 :root {
   --bg: #090d16;
   --panel-bg: linear-gradient(145deg, #151b2a, #0c111d);
@@ -19,7 +19,6 @@
   --accent-rgb: 233, 90, 0;
   --header-bg: linear-gradient(115deg, #e95a00 0%, #ff8500 45%, #ffb347 100%);
 }
-
 body.light-mode {
   --bg: #f0f4f8;
   --panel-bg: linear-gradient(145deg, #ffffff, #e2e8f0);
@@ -29,15 +28,12 @@ body.light-mode {
   --muted: #4a5568;
   --border: rgba(255, 133, 0, 0.3);
 }
-
 * {
   box-sizing: border-box;
 }
-
 html {
   scroll-behavior: smooth;
 }
-
 body {
   margin: 0;
   padding: 6px;
@@ -52,18 +48,15 @@ body {
   font-family: Arial, Helvetica, sans-serif;
   transition: background 0.3s ease, color 0.3s ease;
 }
-
 a {
   -webkit-tap-highlight-color: transparent;
 }
-
 .bst-main-container {
   width: 100%;
   max-width: 1200px;
   margin: 0 auto;
   padding: 0;
 }
-
 .bst-panel {
   width: 100%;
   overflow: visible;
@@ -74,12 +67,10 @@ a {
   position: relative;
   transition: background 0.3s ease;
 }
-
 #view-home.bst-subpage-container {
   display: block;
   padding: 12px 8px 6px;
 }
-
 /* GREEN SPINNER LOADER */
 .bst-inline-loader {
   display: none;
@@ -96,11 +87,9 @@ a {
   font-weight: 700;
   line-height: 1.2;
 }
-
 .bst-inline-loader.active {
   display: flex;
 }
-
 .bst-green-spinner {
   width: 16px;
   height: 16px;
@@ -110,11 +99,9 @@ a {
   animation: spin 0.7s linear infinite;
   flex-shrink: 0;
 }
-
 @keyframes spin {
   to { transform: rotate(360deg); }
 }
-
 /* TOOLBAR: SEARCH BAR + RECENT / TOP / RANKING / ACTIVITY */
 .bst-toolbar {
   display: flex;
@@ -126,27 +113,23 @@ a {
   width: 100% !important;
   box-sizing: border-box;
 }
-
 .bst-search-box {
   flex: 1;
   min-width: 180px;
   position: relative;
   z-index: 30;
 }
-
 .bst-search-control {
   display: flex;
   align-items: stretch;
   width: 100%;
   position: relative;
 }
-
 .bst-search-control input {
   min-width: 0;
   flex: 1;
   padding-right: 52px;
 }
-
 .bst-search-submit {
   position: absolute;
   top: 3px;
@@ -163,10 +146,8 @@ a {
   cursor: pointer;
   box-shadow: 0 2px 8px rgba(var(--accent-rgb, 233, 90, 0), 0.24);
 }
-
 .bst-search-submit:active { transform: scale(.96); }
 .bst-search-submit svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-
 .bst-search-history-popup {
   display: none;
   position: absolute;
@@ -183,7 +164,6 @@ a {
   box-shadow: 0 12px 30px rgba(0,0,0,.38);
   z-index: 1000;
 }
-
 .bst-search-history-popup.open { display: block; }
 .bst-search-history-heading { padding: 7px 9px; color: var(--orange-light); font-size: 11px; font-weight: 800; letter-spacing: .4px; text-transform: uppercase; }
 .bst-search-history-item {
@@ -195,7 +175,6 @@ a {
 .bst-search-history-item:hover { background: rgba(255,133,0,.14); }
 .bst-search-history-item svg { flex: 0 0 15px; width: 15px; height: 15px; fill: none; stroke: var(--muted); stroke-width: 2; }
 .bst-search-history-empty { padding: 12px 9px; color: var(--muted); font-size: 12px; }
-
 .bst-search-box input {
   width: 100%;
   height: 36px;
@@ -209,11 +188,9 @@ a {
   box-sizing: border-box;
   transition: border-color 0.25s ease, box-shadow 0.25s ease;
 }
-
 .bst-search-box input::placeholder {
   color: var(--muted, #929caf);
 }
-
 .bst-search-box input:focus,
 .bst-search-box input.bst-search-glow {
   border-color: rgba(var(--accent-rgb, 233, 90, 0), 0.85);
@@ -221,14 +198,12 @@ a {
     0 0 10px rgba(var(--accent-rgb, 233, 90, 0), 0.36),
     0 0 20px rgba(var(--accent-rgb, 233, 90, 0), 0.18);
 }
-
 .bst-sort-box {
   display: flex;
   flex-wrap: nowrap;
   gap: 6px;
   width: 100%;
 }
-
 .bst-sort-box button {
   flex: 1;
   min-width: 0;
@@ -244,20 +219,17 @@ a {
   white-space: nowrap;
   text-align: center;
 }
-
 .bst-sort-box button.active,
 .bst-sort-box button:hover {
   border-color: transparent;
   background: var(--header-bg, linear-gradient(120deg, #ff5e00, #ffad33));
   color: #fff;
 }
-
 .bst-results-info {
   padding: 0 6px 12px;
   color: var(--muted);
   font-size: 12px;
 }
-
 /* TOOL GRID (4 CARDS PER PAGE) */
 .bst-grid {
   display: grid;
@@ -267,7 +239,6 @@ a {
   width: 100% !important;
   box-sizing: border-box;
 }
-
 /* TOOL CARD (Smooth theme-matched soft glow on click; zero button interference) */
 .bst-item-container {
   min-width: 0;
@@ -283,7 +254,6 @@ a {
   touch-action: manipulation;
   transition: border-color 0.35s ease, box-shadow 0.35s ease;
 }
-
 .bst-item-container.bst-card-glow {
   border-color: rgba(var(--accent-rgb, 233, 90, 0), 0.85);
   box-shadow:
@@ -291,7 +261,6 @@ a {
     0 0 28px rgba(var(--accent-rgb, 233, 90, 0), 0.22),
     inset 0 0 10px rgba(var(--accent-rgb, 233, 90, 0), 0.12);
 }
-
 .bst-panel-image-wrapper {
   position: relative;
   width: 100%;
@@ -300,7 +269,6 @@ a {
   border-radius: 12px 12px 0 0;
   background: linear-gradient(135deg, #302016, #17233d);
 }
-
 .bst-panel-image-wrapper img {
   border-radius: 12px 12px 0 0;
   overflow: hidden;
@@ -311,7 +279,6 @@ a {
   object-position: center;
   border: none;
 }
-
 .bst-image-loading {
   position: absolute;
   inset: 0;
@@ -331,11 +298,9 @@ a {
   font-size: 13px;
   font-weight: 700;
 }
-
 .bst-item-content {
   padding: 10px;
 }
-
 .bst-item-title {
   min-height: 40px;
   max-height: 40px;
@@ -351,7 +316,6 @@ a {
   line-clamp: 2;
   overflow-wrap: anywhere;
 }
-
 .bst-highlight {
   background-color: rgba(0, 255, 102, 0.25);
   color: var(--highlight-green);
@@ -359,7 +323,6 @@ a {
   padding: 0 2px;
   border-radius: 3px;
 }
-
 .bst-card-stats {
   display: flex;
   flex-direction: column;
@@ -372,11 +335,9 @@ a {
   border-radius: 8px;
   border: 1px solid rgba(255,255,255,0.04);
 }
-
 body.light-mode .bst-card-stats {
   background: rgba(0,0,0,0.04);
 }
-
 .bst-stat-row {
   display: flex;
   justify-content: space-between;
@@ -384,12 +345,10 @@ body.light-mode .bst-card-stats {
 }
 .bst-stat-label { display: inline-flex; align-items: center; gap: 5px; min-width: 0; }
 .bst-stat-label .bst-new-user-dot, .bst-stat-label .bst-blinking-dot, .bst-stat-label .bst-today-dot { flex: 0 0 7px; margin: 0; }
-
 .bst-stat-val {
   color: var(--orange-light);
   font-weight: 700;
 }
-
 .bst-blinking-dot {
   width: 7px;
   height: 7px;
@@ -399,7 +358,6 @@ body.light-mode .bst-card-stats {
   box-shadow: 0 0 6px #00ff66;
   animation: slowBlink 1.8s infinite ease-in-out;
 }
-
 .bst-new-user-dot {
   width: 7px; height: 7px; background: #ff8500; border-radius: 50%; display: inline-block;
   box-shadow: 0 0 7px #ff8500; animation: fastOrangeBlink .32s infinite ease-in-out;
@@ -412,19 +370,16 @@ body.light-mode .bst-card-stats {
   width: 7px; height: 7px; background: #38bdf8; border-radius: 50%; display: inline-block;
   box-shadow: none; animation: none !important;
 }
-
 @keyframes slowBlink {
   0%, 100% { opacity: 0.2; transform: scale(0.8); }
   50% { opacity: 1; transform: scale(1.2); }
 }
-
 .bst-panel-image-wrapper,
 .bst-item-title,
 .bst-card-stats {
   pointer-events: auto;
   cursor: pointer;
 }
-
 .bst-card-action-row {
   display: flex;
   gap: 8px;
@@ -481,7 +436,6 @@ button.bst-apk-btn:active {
     filter: brightness(1.1);
   }
 }
-
 .bst-empty {
   grid-column: 1 / -1;
   padding: 35px 15px;
@@ -489,7 +443,6 @@ button.bst-apk-btn:active {
   text-align: center;
   font-size: 14px;
 }
-
 /* SMART SINGLE-LINE FULL PAGINATION (Prev | 1 2 3 4 5 6 7 | Next) */
 .bst-pagination {
   display: flex;
@@ -499,7 +452,6 @@ button.bst-apk-btn:active {
   width: 100%;
   padding: 4px 0 14px;
 }
-
 .bst-pagination-buttons {
   display: flex;
   flex-wrap: nowrap;
@@ -508,7 +460,6 @@ button.bst-apk-btn:active {
   gap: 4px;
   width: 100%;
 }
-
 .bst-pagination-buttons button {
   flex: 1;
   min-width: 0;
@@ -524,35 +475,29 @@ button.bst-apk-btn:active {
   white-space: nowrap;
   transition: 0.2s ease;
 }
-
 .bst-pagination-buttons button.bst-pag-nav {
   flex: 1.35;
 }
-
 .bst-pagination-buttons button:hover:not(:disabled),
 .bst-pagination-buttons button.active {
   border-color: transparent;
   background: var(--header-bg, linear-gradient(120deg, #ff5e00, #ffad33));
   color: #fff;
 }
-
 .bst-pagination-buttons button:disabled {
   opacity: 0.35;
   cursor: not-allowed;
 }
-
 .bst-page-info {
   padding: 0 0 16px;
   color: var(--muted);
   text-align: center;
   font-size: 12px;
 }
-
 /* RESPONSIVE DESIGN */
 @media (max-width: 900px) {
   .bst-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
-
 @media (max-width: 600px) {
   html, body { margin: 0 !important; padding: 0 !important; width: 100% !important; }
   body { overflow-x: hidden; }
@@ -571,7 +516,6 @@ button.bst-apk-btn:active {
   .bst-pagination-buttons button { flex: 1; min-width: 0; padding: 8px 1px; font-size: 11px; }
   .bst-pagination-buttons button.bst-pag-nav { flex: 1.35; }
 }
-
 @media (max-width: 340px) {
   .bst-grid { grid-template-columns: 1fr; }
 }
@@ -620,7 +564,6 @@ button.bst-apk-btn:active {
     filter: brightness(1.1);
   }
 }
-
 .bst-empty {
   grid-column: 1 / -1;
   padding: 35px 15px;
@@ -628,7 +571,6 @@ button.bst-apk-btn:active {
   text-align: center;
   font-size: 14px;
 }
-
 /* SMART SINGLE-LINE FULL PAGINATION (Prev | 1 2 3 4 5 6 7 | Next) */
 .bst-pagination {
   display: flex;
@@ -638,7 +580,6 @@ button.bst-apk-btn:active {
   width: 100%;
   padding: 4px 0 14px;
 }
-
 .bst-pagination-buttons {
   display: flex;
   flex-wrap: nowrap;
@@ -647,7 +588,6 @@ button.bst-apk-btn:active {
   gap: 4px;
   width: 100%;
 }
-
 .bst-pagination-buttons button {
   flex: 1;
   min-width: 0;
@@ -663,35 +603,29 @@ button.bst-apk-btn:active {
   white-space: nowrap;
   transition: 0.2s ease;
 }
-
 .bst-pagination-buttons button.bst-pag-nav {
   flex: 1.35;
 }
-
 .bst-pagination-buttons button:hover:not(:disabled),
 .bst-pagination-buttons button.active {
   border-color: transparent;
   background: var(--header-bg, linear-gradient(120deg, #ff5e00, #ffad33));
   color: #fff;
 }
-
 .bst-pagination-buttons button:disabled {
   opacity: 0.35;
   cursor: not-allowed;
 }
-
 .bst-page-info {
   padding: 0 0 16px;
   color: var(--muted);
   text-align: center;
   font-size: 12px;
 }
-
 /* RESPONSIVE DESIGN */
 @media (max-width: 900px) {
   .bst-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
-
 @media (max-width: 600px) {
   html, body { margin: 0 !important; padding: 0 !important; width: 100% !important; }
   body { overflow-x: hidden; }
@@ -710,7 +644,6 @@ button.bst-apk-btn:active {
   .bst-pagination-buttons button { flex: 1; min-width: 0; padding: 8px 1px; font-size: 11px; }
   .bst-pagination-buttons button.bst-pag-nav { flex: 1.35; }
 }
-
 @media (max-width: 340px) {
   .bst-grid { grid-template-columns: 1fr; }
 }
@@ -753,17 +686,14 @@ button.bst-apk-btn:active {
   filter: brightness(1.1);
   transform: translateY(-1px);
 }
-
 .bst-apk-btn {
   overflow: hidden;
 }
-
 .bst-apk-btn.bst-apk-progressing {
   pointer-events: none;
   background: linear-gradient(120deg, #0d47a1, #1565c0) !important;
   color: #ffffff !important;
 }
-
 .bst-apk-btn .bst-btn-progress-fill {
   position: absolute;
   top: 0;
@@ -775,7 +705,6 @@ button.bst-apk-btn:active {
   z-index: 1;
   pointer-events: none;
 }
-
 .bst-apk-btn .bst-btn-progress-label {
   position: relative;
   z-index: 2;
@@ -785,7 +714,6 @@ button.bst-apk-btn:active {
   color: #ffffff;
   white-space: nowrap;
 }
-
 /* SUBTLE THEME-MATCHED GLOW ON CARDS & ACTIVITY BOXES */
 .bst-item-container:hover,
 .bst-item-container.bst-card-glow {
@@ -795,14 +723,12 @@ button.bst-apk-btn:active {
     0 0 28px rgba(var(--accent-rgb, 233, 90, 0), 0.22),
     inset 0 0 10px rgba(var(--accent-rgb, 233, 90, 0), 0.12);
 }
-
 .bst-activity-row {
   position: relative;
   transition: border-color 0.3s ease, box-shadow 0.3s ease;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16), 0 0 8px rgba(var(--accent-rgb, 233, 90, 0), 0.14) !important;
   border-color: rgba(var(--accent-rgb, 233, 90, 0), 0.28) !important;
 }
-
 .bst-activity-row:hover,
 .bst-activity-row.bst-activity-glow {
   border-color: rgba(var(--accent-rgb, 233, 90, 0), 0.82) !important;
@@ -811,7 +737,6 @@ button.bst-apk-btn:active {
     0 0 24px rgba(var(--accent-rgb, 233, 90, 0), 0.18),
     inset 0 0 8px rgba(var(--accent-rgb, 233, 90, 0), 0.1) !important;
 }
-
 .bst-activity-views-row {
   display: flex;
   flex-wrap: wrap;
@@ -820,7 +745,6 @@ button.bst-apk-btn:active {
   font-size: 11px;
   font-weight: 700;
 }
-
 .bst-activity-badge {
   display: inline-flex;
   align-items: center;
@@ -831,3 +755,4 @@ button.bst-apk-btn:active {
   border: 1px solid rgba(var(--accent-rgb, 233, 90, 0), 0.3);
   color: var(--orange-light);
 }
+</style>
