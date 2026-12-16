@@ -1,28 +1,24 @@
-
 (function () {
   "use strict";
-
   /* STATE STORAGE */
   var historyList = JSON.parse(localStorage.getItem("bst_history_list") || "[]");
-
   var searchHistory = [];
   try { searchHistory = JSON.parse(localStorage.getItem("bst_search_history_v1") || "[]"); } catch (e) { searchHistory = []; }
   if (!Array.isArray(searchHistory)) searchHistory = [];
   searchHistory = searchHistory.filter(function(word){ return typeof word === "string" && word.trim(); }).slice(0, 200);
-
   /* URL & View State Manager */
   var urlParams = new URLSearchParams(window.location.search);
   var savedViewState = {};
   try { savedViewState = JSON.parse(sessionStorage.getItem("bst_current_view_state") || "{}"); } catch (_) {}
   var initialPage = parseInt(urlParams.get("page") || savedViewState.page, 10) || 1;
   var initialSearch = urlParams.get("q") || savedViewState.q || "";
-
   /* TOOLS CARD DATA:
      url    -> Visit button par click karne se direct yeh website khulegi
      apkUrl -> APK button par click karne se direct yeh APK link download/open hoga
   */
   var originalItems = [
-        { title: "Israr Tool Zone Scrolling Text Generator – Live Line-by-Line Text Scroller & Video Maker", url: "https://isrartoolzone.blogspot.com/p/israr-tool-zone-scrolling-text.html", views: 17200, online: 8680, active: 6500, imgUrl: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhCW14ROXU61jmi2atQvSZUVzhnvbQ9QYn1YAgQeSZs-ywllzOZASUKhVbw7yS6YzOV56dlobneGchjw65H8PBWzMLUEHAMDH_1Wpvsza5wuIQM1XGC4BcuIX4QyNSClFk5hQJv4FDR2W2BGvT5nvtsipX1GBzG4rtTInVdE2HlpTXQ39CdEhi72danGgM/s1127/119569.png", apkUrl: "https://github.com/Israrlab/Tool-hub/releases/download/Israr-lab-v.01/1-israr.tool.zone.scrolling.text.generator_1.0.0.apk" }, { title: "Israr Tool Zone App Store", url: "https://isrartoolzone.blogspot.com/p/israr-tool-zone-app-store.html", views: 17200, online: 8680, active: 6500, imgUrl: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgprLW33dTNbEdTbqK89rQLCvDKfvckJ2jPaU_XrbBmNWqbPLWb1O0KrtlpjvzkJt1oER4L254Y22NKrDK_zyoN4fD02eHYx7QOLAsDS3tklmFOCoCRCjFEvEZvvlYV2h_UdEBab_bYpUpFZFnMkpGUSmhbY7PnJVjxhldx4kSavMfLH8x_cXin497dPOY/s1008/114016.png", apkUrl: "https://github.com/Israrlab/Tool-hub/releases/download/Israr-lab-v.01/2-Israr.Tool.Zone.App.Store_1.0.0.apk" },
+    { title: "Israr Tool Zone Scrolling Text Generator – Live Line-by-Line Text Scroller & Video Maker", url: "https://isrartoolzone.blogspot.com/p/israr-tool-zone-scrolling-text.html", views: 17200, online: 8680, active: 6500, imgUrl: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhCW14ROXU61jmi2atQvSZUVzhnvbQ9QYn1YAgQeSZs-ywllzOZASUKhVbw7yS6YzOV56dlobneGchjw65H8PBWzMLUEHAMDH_1Wpvsza5wuIQM1XGC4BcuIX4QyNSClFk5hQJv4FDR2W2BGvT5nvtsipX1GBzG4rtTInVdE2HlpTXQ39CdEhi72danGgM/s1127/119569.png", apkUrl: "https://github.com/Israrlab/Tool-hub/releases/download/Israr-lab-v.01/1-israr.tool.zone.scrolling.text.generator_1.0.0.apk" },
+    { title: "Israr Tool Zone App Store", url: "https://isrartoolzone.blogspot.com/p/israr-tool-zone-app-store.html", views: 17200, online: 8680, active: 6500, imgUrl: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgprLW33dTNbEdTbqK89rQLCvDKfvckJ2jPaU_XrbBmNWqbPLWb1O0KrtlpjvzkJt1oER4L254Y22NKrDK_zyoN4fD02eHYx7QOLAsDS3tklmFOCoCRCjFEvEZvvlYV2h_UdEBab_bYpUpFZFnMkpGUSmhbY7PnJVjxhldx4kSavMfLH8x_cXin497dPOY/s1008/114016.png", apkUrl: "https://github.com/Israrlab/Tool-hub/releases/download/Israr-lab-v.01/2-Israr.Tool.Zone.App.Store_1.0.0.apk" },
     { title: "Israr Tool Zone - Multi HTML Viewer", url: "https://isrartoolzone.blogspot.com/p/israr-tool-zone-multi-html-viewer.html", views: 14200, online: 8680, active: 6200, imgUrl: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjAAOOkKlvYcxFrgIegjuqWjbvDko3iT6oUFDKcF-DUSnpUr_L5HVNmxl19VPpjNGZ70uT9puZz0tG4SQwVO5JU_fqQkG3hN7uGFHyaX2xZcdTXR4aRqs61Ds1joYnZj9oF_6W4X464Ct5MnV60GQuTO4Ok5MZwmfFEy4nZ4st654qB-bdmRCXmjxZR8ic/s1365/113094.png", apkUrl: "https://github.com/Israrlab/Tool-hub/releases/download/Israr-lab-v.01/3-Israr.Tool.Zone.-.Multi.HTML.Viewer_1.0.0.apk" },
     { title: "Israr Tool Zone - Quran Tarjuma PRO | Free Quran Translation & Tafseer Tool", url: "https://isrartoolzone.blogspot.com/p/israr-tool-zone-quran-tarjuma-pro-free.html", views: 14200, online: 8680, active: 6200, imgUrl: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEh3FqR6U4MzSEH7Z-CJM3AnaTbMThPdfhCVHkGAjTvpeSAvX8ikGoXhW2-CwCmlRDs9QTT0Fgq5NqlMokHI5mvAwwj1LXKcYkFfcwAdD0QRalNqBB4pq6Jy1Rs3VLztkeiRJJ86BcdvdwWfNn8xJc9sNn8JkrsxCW0e35kOzXatiU1OyO5_Gg7sjPBCd9g/s1365/112208.webp", apkUrl: "https://github.com/Israrlab/Tool-hub/releases/download/Israr-lab-v.01/4-Israr.Tool.Zone.-.Quran.Tarjuma.PRO_1.0.0.apk" },
     { title: "Premium Verification Gateway Generator Free Israr Tool Zone", url: "https://isrartoolzone.blogspot.com/p/premium-verification-gateway-generator.html", views: 14200, online: 8680, active: 6200, imgUrl: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjyNHf1cvZ4zYVwta08SwZ5V8fBQMpH1pDrxyDqGGrZUVIzxLMycosCZUpraDTfLXAd8RiAbY-F8GaNcilIwOZoYVtSYJwrzGmz4PsFUwYvDqnOE6ZI6IeHS2Sq4h7RGKIt14AUVAdm5XyS_c2dHexdU_h_jHwUhIqIKa2umt9nAk_BhAn0q3eR3Vy5mt8/s1376/85793.jpg", apkUrl: "https://github.com/Israrlab/Tool-hub/releases/download/Israr-lab-v.01/5-Premium.Verification.Gateway.Generator_1.0.0.apk" },
@@ -82,26 +78,8 @@
     { title: "Free Disclaimer Generator", url: "https://isrartoolzone.blogspot.com/p/free-disclaimer-generator-for-website.html", views: 12400, online: 7419, active: 5300, imgUrl: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEibtOeDV8CmSr_gET5g1z1cJymjILzET_m2j69LA7ZVofN7wN0e6GifvRLaZe_wJeEzJ8QM3iohjN1YHqGmdUWBXV8I76nVF5EWRjsv-LbgYgazGt74oghff3CQoOf-TPsaffFjqMNfHjUpgauGhStRSFqXJawgB1p2GPcMaWVbLixGvWqwivpsMHk8eLqz/s1024/_3D_digital_illustration__910356462.png.jpg", apkUrl: "https://github.com/Israrlab/Tool-hub/releases/download/Israr-lab-v.01/59-Israr.tool.zone.Cookies.Policy_1.1.0.apk" },
     { title: "Free Terms and Conditions Generator", url: "https://isrartoolzone.blogspot.com/p/free-terms-and-conditions-generator-for.html", views: 13100, online: 7839, active: 5600, imgUrl: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgOe7R0H26pDgxcnlcg0xcnGoTXW_u7RuGmle0ik22wu38O1_7AaTflKvpXa2cUT1_bB_FJiVNTB4oVNDjzg4XdeMA8g0ClU85l43jc21YycX269sohezTeGtX2FvcBvFAcIKxzst8ZwwRIfBlvtOWhD2_KGbgA_5SKae_Kitgwt2vyjxXJfJjRs6Ei7yTs/s1024/3D_digital_illustration_o_84667914.png.jpg", apkUrl: "https://github.com/Israrlab/Tool-hub/releases/download/Israr-lab-v.01/60-Israr.tool.zone.Disclaimer.Generator_1.1.0.apk" },
     { title: "Free Privacy Policy Generator", url: "https://isrartoolzone.blogspot.com/p/free-privacy-policy-generator-for.html", views: 16800, online: 10080, active: 7200, imgUrl: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEi_TQGmxZYxWHwqp-eE1Q0kHOmysMvZYEXTKQcwMaM3GmiO7sU_UVVItRp-0xWGzppVWdv6-lySiqOp5wq5T-3WjWll-dHj3FR_nX65hspPCJNKvrHv-f76_u97Th5u7m_iIwSAay8bKKOzAiFbWkLvYP426fZ2-snGvv58YW-9cyo3LopZ83bY8N678dE/s1024/_3D_digital_illustration__223292339.png.jpg", apkUrl: "https://github.com/Israrlab/Tool-hub/releases/download/Israr-lab-v.01/61-Israr.tool.zone.Terms.and.Conditions_1.1.0.apk" },
-    { title: "Israr Lab Multi HTML Viewer", url: "https://israrlabmultihtmlviewer.blogspot.com/", views: 14250, online: 8420, active: 4120, imgUrl: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhWybvYuTI1bQ3d_dBtkzkPl6XVh6smiO_p21Lg_51eTrXA38-Ld8vduLC8fV1Qe9GSZFawtN3bBkSNXNbdJOjyT2BKVogeW5VGSaW-IhX_c_IW12Xckk7lsnEawOuH_-G5mOed27teHute56BAItGmUum7UOifRilJzjD8eC-z7rqO1tJDCmgNLl9JKIY/s1672/103334.jpg", apkUrl: "https://github.com/Israrlab/Tool-hub/releases/download/Israr-lab-v.01/62-Israr.tool.zone.Free.Privacy.Policy_1.1.0.apk" },
-    { title: "Israr Lab About Generator", url: "https://israrlababoutgenerator.blogspot.com/", views: 8930, online: 6100, active: 3050, imgUrl: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgnJQjsxvpP9A0c491A1np6erL7PPazXAUifaTB-fQxNrUFaU5q8ZnhwnDQIqOvEUB8dV4lHBMRE8X8sXsC4NAsdvPCwTTJJvox6-I-c4tlodHmHRpBi6fZ0Uge00zxrdadxo7kgDJtoYLgjRnUwDHIgmzksFJLzVJx3uoI4sjgpBLtNtqfLbwOXrTqUUs/s1672/103337.jpg", apkUrl: "#" },
-    { title: "Israr Lab AI Image Generator", url: "https://israrlab-ai-image-generator.blogspot.com/", views: 45200, online: 9200, active: 5410, imgUrl: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgJhj_BprKg2cnBcfPd1_kyG8UDv2nY03GrNXT0ydY3EiPZN-6ASTaE8Fi7IR8ER-kqu5tMsT7Hel3O1hOHzYzhPsBDlx2ExyclbpKPA5FBLcFRJHMACa4soho461Jk_i71MrGFBSK3mGRN1R4bjT2du8znOH_VJPzx3iPzpspxTeO7Iw692ptMsiDeCw8/s1672/103887.jpg", apkUrl: "#" },
-    { title: "Israr Lab Power AI", url: "https://israr-labpower-ai.blogspot.com/", views: 23100, online: 7300, active: 3890, imgUrl: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjNCmmo8MgUci9wuiUCQRBoYTRoFb3hC_gDspw7LPEqunPou2LkHNfYh1SF11u8ogfghn0kCGprp4Yxy0Jk6yRCf2bUW-gpmO1Qt8N0KSx_UR5dPEjumfxaY9sd8gn_gKVGd0eMP9Fyqutau8kFzACPCmeDQRjQfUbv8fiDN5oNX1MYE8mELaznKUwMfHI/s1672/103896.jpg", apkUrl: "#" },
-    { title: "Israr Lab Art Generator", url: "https://israrlab-art-generator.blogspot.com/", views: 18740, online: 6800, active: 3120, imgUrl: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiaenhVeqcs6O6fu7L_Y5uTM0CGu7-8p6xvjcvujkQnA8dnLTooFWSgTOkDpHjmsCHNdbGOvp27oDOVEyQeVAk7L9t9OawrbmwtLqNaGbRpuayx5-WKYBopAPkM5cy3D19PD5yC486RBDSnc0tL0VoKmD8w8gVZOY7cfVVSRrt6hqP5_UlISMN6lp4jp5U/s1672/103904.jpg", apkUrl: "#" },
-    { title: "Israr Lab Code View", url: "https://israrlabcodeview.blogspot.com/", views: 9410, online: 5400, active: 2700, imgUrl: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhvX8mbzaENkbBeBh3khITEvGiRA6inpiMQkVICgd9bp1wzeRK3ZEAFJ67n9MH73qxEKuHpVBJKx3mX1mFeQPQsp8El16HqEIENJqIoAkdA7RCoyJQ2A8LZLhBubhglwob2LBxXF6WFIaweDJQx4PIQ3FFf9kP-pBBbuC2VgSXmMkU8Me4NLf79z4csp80O/s1671/103910.jpg", apkUrl: "#" },
-    { title: "Israr Lab Easy Notes", url: "https://israrlab-easy-notes.blogspot.com/", views: 12450, online: 6200, active: 2950, imgUrl: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgLgCThLzmIH1Ar8aY-ihvtRndozI8RsUetxSR_eVCuGa83gAP7V9VqNwej5eyxRYiZAUqdXEZqS7IPZCGa4sirPkt77oXrCVXlkGOwS1tN3etw_QtHux2X7IoAJw8cAobiMXlOBZv1HNzwmKlrDxVcGK2pnzee2WEypBIwcFJbgblaKnWv1Bux1yLiq9I/s1672/103915.jpg", apkUrl: "#" },
-    { title: "Israr Lab Favicon Generator", url: "https://israrlab-favicon-generator.blogspot.com/", views: 16780, online: 7100, active: 3600, imgUrl: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEj0Jh71I3_aviP2gkFW-Bdk9catMwYQJMbIolXPblysiOJVpwXbow65D8prrP84FaP-agsjLu8vEUifCp3wgY9Yn8fHe1EwQArLewkCbFGBWM0HsyV1jtU2YhISdEiNRLtB0W7VVRMwjehc8oQA2SViDkQ4YIRALPbqp-acbQI4dpJOUFSqQhX3wvbLJsk/s1672/103919.jpg", apkUrl: "#" },
-    { title: "Israr Lab Email Generator Pro", url: "https://israrlabemailgeneratorpro.blogspot.com/", views: 25400, online: 8100, active: 4200, imgUrl: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgG-SmwvFx8zNc7pWXZ1o-iNcVKxqrp3T5LFcUuI76hyphenhyphenhoV8lGQAT4HH-S4wiydENgRNW2A5Ze5iPEqL9Zv2gMY2-Qcgg_F5Sn2IFzbkEaEKCGY6GcXwoSZYM_RLnusAVZBjc-_gNsZextGuCk2QvnE6_uHBuoHsm9sGD6rVVEXXp9xqDghDegiEw2mzK0/s1672/103923.jpg", apkUrl: "#" },
-    { title: "Israr Lab HTML Preview", url: "https://israrlabhtmlpreview.blogspot.com/", views: 34100, online: 8900, active: 4800, imgUrl: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjaMqCSpu1C8-XcPSLHQdVJVGYiFjp4t9K1tR9SC60hCYDEXwwOgVnZ_FxO-ntgBGxoYHORUF-RTpttx8XgG8O3UPePD_-7phpzm357YIwEqGse26j0Pm-e0Q0W_-TPu8u0X1kgiM1jdfqABkR3xc4M1ZDWJiX4zdnnZDq2mRyXmVyOxdzg_GGXR5lAfJg/s1672/103964.jpg", apkUrl: "#" },
-    { title: "Israr Lab Image Compressor Pro", url: "https://israrlabimagecompresspro.blogspot.com/", views: 52300, online: 9800, active: 5900, imgUrl: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjknlEwOcBb08Kl3SCXyGRe11peKCkZ5DdIZKmS6vvFGBdqBqsaMvIAYSoOV9V4E3I2c3c3xqNHwyr4oBwqMYLkENhPpg9MbjDka6yFlL3YM-OlFag8ejdcX0kZUfpalwq2OmQasft7tEsdE-mmZDW5nqKSOmva2bWN6XF0TIlzHiGloy3I-BExsPQU9cBg/s1672/103968.jpg", apkUrl: "#" },
-    { title: "Israr Lab Link Shortener", url: "https://israrlab-link-shortener.blogspot.com/", views: 19820, online: 6900, active: 3400, imgUrl: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiKauBQHj_xuAaLwf7f5j9AS_Gmc0g-LgmHTPR6QiV-TyZaDJ6zpTmo9PthJ_O6TPJ8tp3l3bi1TCepL09r1YQHXgHMQUfGceiR4Zo7OwLaSCGxIYc8ttgYefky6v1fg9_OV7ssT-zccScCxuMLiCm5MUsSg4sP3SU7_dbS_M_uYp49-a0XLso0CFg6DIt9/s1672/103975.jpg", apkUrl: "#" },
-    { title: "Israr Lab Meta Generator", url: "https://israrlabmetagenerator.blogspot.com/", views: 27600, online: 7500, active: 3900, imgUrl: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjJgHwHUmUYkMpoFYnnn35zAv-SToB3mLJgWxa8mB-OXEcFzwPqP3SWaYyjTILXng4ebHlTPtTu1MBcMR_wUj46mIFySCLZQ_JVv9TUa-vpDsrdZgd_wiPViy_QLxLZnhauSbao6eJsULjPGB4C1LVrnS2SzJq7WDoxhByVjbyRNIKYu_lt4lmE7uvdQBA/s1672/103980.jpg", apkUrl: "#" },
-    { title: "Israr Lab Paste Link", url: "https://israrlab-paste-link.blogspot.com/", views: 8430, online: 5100, active: 2400, imgUrl: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiSWB59yfm3N_7yVtyV0zgoSiBq9Uw66RD25ZZeaAKy_kRqE5Euay59-V9mn-Gm2Mxnkcm42fzVg6-lXuprtNSvPIh54B46rT6SkaV6VQAp9__czrvgFdpRoAzZoGYEuA07G3klnzv1n1435eF3b3xda8ubUzBn9P3Q4u1De5Pr7dP6CzfDjIEC2KNgsoI/s1672/103988.jpg", apkUrl: "#" },
-    { title: "Israr Lab Robots.txt Generator", url: "https://israrlabrobotstxtgenerator.blogspot.com/", views: 11250, online: 5900, active: 2800, imgUrl: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhtID47PR_EEbKsvC-6p2-yKPkVWWcTyz-0SJIgcsYMBLNi0i1DnG99E_yytlrgLrP-jO2mv55zREXj6ZuvpBds-LjFQ4KC2jTbMKsAx41dqSCzg3Y0RVdTuZKotEHukszEag1vRjA1MDEyqQxJEE20u8jSjo4_Igll1dK-zhtAF7PujZuBRrRvnljiaZc/s1672/103993.jpg", apkUrl: "#" },
-    { title: "Israr Lab SEO Keyword Finder", url: "https://israrlabseokeywordfinder.blogspot.com/", views: 61200, online: 9950, active: 6200, imgUrl: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgXTYw1iZhHrb91sPrwofCtiUvsFxWmzBbu3g9QNWWYtXEjOC2xfGFpN7k7UdlBG-61O1E-qBuihR7pTpPOXG0KwKAp5QCXYRlLhNhAMtux5dWHQ2eDsOwn9rzemRx-BaYDVZXaa3pXZgKh7D6FN9aFhhtKSAq_O8Ao7kT30fR7_nmf1G0vPBZKla3gzPI/s1672/104003.jpg", apkUrl: "#" },
-    { title: "Israr Lab Verification Gateway", url: "https://israrlab-verification-gateway.blogspot.com/", views: 7650, online: 4800, active: 2100, imgUrl: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjyuOauixor62oMxqLTskUNLfQstojWIIZvsODt3kmllH99JBfCBWUTCrSMpxgxnXpDA7B3j6Rn88pEg7IWhORxy5PFVePP4S0x89NuyEu1yRr2NE4InHMNt4jVjthaWAVZ7h5k_OQKfSEV92C9qoqDauUV-s_ekpu6orEQTdc_kQHZVAHMdBcOLEd6BxZS/s1672/86009.jp", apkUrl: "#" },
-    { title: "Israr Lab YouTube Extractor", url: "https://israrlabyoutubeextractor.blogspot.com/", views: 38920, online: 8600, active: 4500, imgUrl: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgxba8LOA5PvkYydIspmATsvslCyet4pS8wgjScbpP1FCD0HJU28Si9y2hArL591wIpu8lIWuT_gTkzU4PtfPtzVa9wAWkXAcwqJzbzQUe5mE08HoQpy2OuZNX5HEq6diEFFsG0Ybajb2UI49Zh0nGvByNx3VwnPkF-kIaE_CipG31bdwFumqRmn-jmANU/s1672/104009.jpg", apkUrl: "#" }
+    { title: "Israr Lab Multi HTML Viewer", url: "https://israrlabmultihtmlviewer.blogspot.com/", views: 14250, online: 8420, active: 4120, imgUrl: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhWybvYuTI1bQ3d_dBtkzkPl6XVh6smiO_p21Lg_51eTrXA38-Ld8vduLC8fV1Qe9GSZFawtN3bBkSNXNbdJOjyT2BKVogeW5VGSaW-IhX_c_IW12Xckk7lsnEawOuH_-G5mOed27teHute56BAItGmUum7UOifRilJzjD8eC-z7rqO1tJDCmgNLl9JKIY/s1672/103334.jpg", apkUrl: "https://github.com/Israrlab/Tool-hub/releases/download/Israr-lab-v.01/62-Israr.tool.zone.Free.Privacy.Policy_1.1.0.apk" }
   ];
-
   /* LIVE COUNTERS: New User and Active User fluctuate; Today Views stay fixed. */
   originalItems.forEach(function(item) {
     var seedText = String(item.url || item.title || "card");
@@ -110,7 +88,6 @@
     if (typeof item.active !== "number") item.active = 2500 + (seed % 8500);
     if (typeof item.todayViews !== "number") item.todayViews = 15000 + (seed % 65000);
   });
-
   setInterval(function() {
     originalItems.forEach(function(item) {
       item.newUsers = Math.max(0, item.newUsers + (Math.floor(Math.random() * 15) - 7));
@@ -129,7 +106,6 @@
       }
     });
   }, 1000);
-
   /* ELEMENTS */
   var grid = document.getElementById("bst-grid");
   var searchInput = document.getElementById("bst-search");
@@ -144,14 +120,12 @@
   var inlineLoader = document.getElementById("bst-inline-loader");
   var searchHistoryPopup = document.getElementById("bst-search-history-popup");
   var searchSubmitBtn = document.getElementById("bst-search-submit");
-
-  var itemsPerPage = 4;
+  function getItemsPerPage(){ return (window.innerWidth > 900) ? 8 : 4; }
+  var itemsPerPage = getItemsPerPage();
   var currentPage = initialPage;
   var currentSort = "recent";
   var searchQuery = initialSearch;
-
   if (searchQuery) searchInput.value = searchQuery;
-
   function saveCurrentSearch() {
     var word = (searchInput.value || "").trim().replace(/\s+/g, " ");
     if (!word) return;
@@ -161,7 +135,6 @@
     try { localStorage.setItem("bst_search_history_v1", JSON.stringify(searchHistory)); } catch (e) {}
     renderSearchHistory();
   }
-
   function renderSearchHistory() {
     if (!searchHistoryPopup) return;
     searchHistoryPopup.innerHTML = '<div class="bst-search-history-heading">Recent Searches · ' + searchHistory.length + '/200</div>';
@@ -192,27 +165,23 @@
       searchHistoryPopup.appendChild(row);
     });
   }
-
   function openSearchHistory() {
     if (!searchHistoryPopup) return;
     renderSearchHistory();
     searchHistoryPopup.classList.add("open");
     searchInput.setAttribute("aria-expanded", "true");
   }
-
   function closeSearchHistory() {
     if (!searchHistoryPopup) return;
     searchHistoryPopup.classList.remove("open");
     searchInput.setAttribute("aria-expanded", "false");
   }
-
   function escapeHTML(value) {
     return String(value).replace(/[&<>"']/g, function (character) {
       var entities = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
       return entities[character];
     });
   }
-
   function highlightText(text, query) {
     if (!query) return escapeHTML(text);
     var escapedText = escapeHTML(text);
@@ -220,14 +189,11 @@
     var regex = new RegExp("(" + escapedQuery.replace(/[-\[\]{}()*+?.,\\^$|#\s]/g, "\\$&") + ")", "gi");
     return escapedText.replace(regex, '<span class="bst-highlight">$1</span>');
   }
-
   function getWebsiteScreenshot(url) {
     return "https://s.wordpress.com/mshots/v1/" + encodeURIComponent(url) + "?w=600";
   }
-
   function getFilteredItems() {
     var query = searchQuery.toLowerCase();
-
     /* ACTIVITY: show tools user clicked / visited */
     if (currentSort === "activity") {
       var activityItems = [];
@@ -266,11 +232,9 @@
       }
       return activityItems;
     }
-
     var filtered = originalItems.filter(function (item) {
       return item.title.toLowerCase().indexOf(query) !== -1 || item.url.toLowerCase().indexOf(query) !== -1;
     });
-
     if (currentSort === "top") {
       /* TOP: sort by highest Today Views + Total Views */
       filtered.sort(function(a, b) {
@@ -288,12 +252,10 @@
     }
     return filtered;
   }
-
   function handleToolClick(item, actionType) {
     var now = new Date();
     var dateStr = now.toLocaleDateString() + " " + now.toLocaleTimeString();
     var mode = actionType === "apk" ? "apk" : "browse";
-
     var existingIndex = historyList.findIndex(function(h) { return h.url === item.url; });
     var browseCount = 0;
     var apkCount = 0;
@@ -303,13 +265,11 @@
       apkCount = typeof prev.apkViews === "number" ? prev.apkViews : 0;
       historyList.splice(existingIndex, 1);
     }
-
     if (mode === "apk") {
       apkCount += 1;
     } else {
       browseCount += 1;
     }
-
     historyList.unshift({
       title: item.title,
       url: item.url,
@@ -319,11 +279,9 @@
       apkViews: apkCount,
       lastAction: mode
     });
-
     if (historyList.length > 200) historyList.pop();
     localStorage.setItem("bst_history_list", JSON.stringify(historyList));
   }
-
   function triggerDirectApkDownload(apkHref, title) {
     if (!apkHref) return;
     var cleanName = String(title || "IsrarToolZone").replace(/[^a-zA-Z0-9._-]+/g, "_").replace(/^_+|_+$/g, "");
@@ -345,26 +303,21 @@
       } catch (_) {}
     }
   }
-
   function createCard(item) {
     var card = document.createElement("article");
     card.className = "bst-item-container";
     card.dataset.toolUrl = item.url || "";
-
     var imageWrapper = document.createElement("div");
     imageWrapper.className = "bst-panel-image-wrapper";
-
     var loading = document.createElement("div");
     loading.className = "bst-image-loading";
     loading.textContent = "Israr Lab";
-
     var img = document.createElement("img");
     img.alt = item.title + " website preview";
     img.loading = "lazy";
     img.decoding = "async";
     img.referrerPolicy = "no-referrer";
     img.src = item.imgUrl || getWebsiteScreenshot(item.url);
-
     img.onload = function () {
       loading.style.display = "none";
     };
@@ -373,46 +326,35 @@
       loading.textContent = "Image preview unavailable";
       loading.style.display = "flex";
     };
-
     imageWrapper.appendChild(loading);
     imageWrapper.appendChild(img);
-
     var content = document.createElement("div");
     content.className = "bst-item-content";
-
     var title = document.createElement("h3");
     title.className = "bst-item-title";
     title.innerHTML = highlightText(item.title || "Tool", searchQuery);
-
     content.appendChild(title);
-
     var statsDiv = document.createElement("div");
     statsDiv.className = "bst-card-stats";
-
     var cardSeed = String(item.url || item.title || "card").split("").reduce(function(sum, ch){ return (sum * 31 + ch.charCodeAt(0)) >>> 0; }, 7);
     if (typeof item.newUsers !== "number") item.newUsers = 15000 + (cardSeed % 24000);
     if (typeof item.active !== "number") item.active = 2500 + (cardSeed % 8500);
     if (typeof item.todayViews !== "number") item.todayViews = 15000 + (cardSeed % 65000);
-
     var newUserRow = document.createElement("div");
     newUserRow.className = "bst-stat-row";
     newUserRow.innerHTML = '<span class="bst-stat-label"><span class="bst-new-user-dot"></span>New User:</span><span class="bst-stat-val new-user-val">' + Number(item.newUsers).toLocaleString() + '</span>';
     statsDiv.appendChild(newUserRow);
-
     var activeCount = Number(item.active) || 3500;
     var activeRow = document.createElement("div");
     activeRow.className = "bst-stat-row";
     activeRow.innerHTML = '<span class="bst-stat-label"><span class="bst-blinking-dot"></span>Active User:</span><span class="bst-stat-val active-val">' + activeCount.toLocaleString() + '</span>';
     statsDiv.appendChild(activeRow);
-
     var todayRow = document.createElement("div");
     todayRow.className = "bst-stat-row";
     todayRow.innerHTML = '<span class="bst-stat-label"><span class="bst-today-dot"></span>Today Views:</span><span class="bst-stat-val today-val">' + Number(item.todayViews).toLocaleString() + '</span>';
     statsDiv.appendChild(todayRow);
-
     var actionRow = document.createElement("div");
     actionRow.className = "bst-card-action-row";
-
     /* VISIT BUTTON: Direct website open in new tab (no in-app page / no article) */
     var siteUrl = (item.url && String(item.url).trim()) ? String(item.url).trim() : "#";
     var link = document.createElement("a");
@@ -423,7 +365,6 @@
       link.rel = "noopener noreferrer";
     }
     link.textContent = "Visit " + String.fromCharCode(8599);
-
     link.addEventListener("click", function(e) {
       handleToolClick(item, "browse");
       if (!siteUrl || siteUrl === "#") {
@@ -431,7 +372,6 @@
         alert("Website link abhi available nahi hai.");
       }
     });
-
     /* APK BUTTON: Runs 10-second progress bar inside the APK button, then triggers download */
     var apkLink = document.createElement("button");
     apkLink.type = "button";
@@ -441,19 +381,15 @@
       e.preventDefault();
       e.stopPropagation();
       if (apkLink.classList.contains("bst-apk-progressing")) return;
-      handleToolClick(item, "apk");
+      try{ handleToolClick(item, "apk"); }catch(e){}
       startApkButtonProgress(apkLink, item);
     });
-
     actionRow.appendChild(link);
     actionRow.appendChild(apkLink);
-
     content.appendChild(statsDiv);
     content.appendChild(actionRow);
-
     card.appendChild(imageWrapper);
     card.appendChild(content);
-
     card.addEventListener("click", function(e) {
       if (!e.target.closest(".bst-card-action-row")) {
         handleToolClick(item, "browse");
@@ -467,10 +403,8 @@
         card.classList.remove("bst-card-glow");
       }, 1400);
     });
-
     return card;
   }
-
   /* THEME SYNC HELPER (Auto-matches host tool's active theme CSS variables) */
   function syncCardThemeVariables() {
     try {
@@ -493,7 +427,6 @@
   }
   syncCardThemeVariables();
   window.addEventListener("storage", syncCardThemeVariables);
-
   /* SMART SINGLE-LINE FULL PAGINATION (Prev | 1 2 3 4 5 6 7 | Next - sliding window) */
   function renderPagination(totalPages) {
     if (!pagination) return;
@@ -501,20 +434,17 @@
     pagination.style.flexWrap = "nowrap";
     pagination.style.gap = "4px";
     pagination.style.width = "100%";
-
     var previous = document.createElement("button");
     previous.type = "button";
     previous.textContent = "Prev";
     previous.className = "bst-pag-nav";
     previous.disabled = currentPage <= 1;
-
     previous.addEventListener("click", function () {
       if (currentPage > 1) {
         triggerLoadingAndChangeAction(function() { currentPage--; });
       }
     });
     pagination.appendChild(previous);
-
     var visibleCount = 7;
     var startPage = 1;
     if (totalPages <= visibleCount) {
@@ -527,17 +457,14 @@
       startPage = currentPage - 3;
     }
     var endPage = Math.min(totalPages, startPage + visibleCount - 1);
-
     for (var i = startPage; i <= endPage; i++) {
       var pageButton = document.createElement("button");
       pageButton.type = "button";
       pageButton.textContent = String(i);
-
       if (i === currentPage) {
         pageButton.className = "active";
         pageButton.setAttribute("aria-current", "page");
       }
-
       pageButton.addEventListener("click", (function (pageNumber) {
         return function () {
           if (pageNumber !== currentPage) {
@@ -547,13 +474,11 @@
       })(i));
       pagination.appendChild(pageButton);
     }
-
     var next = document.createElement("button");
     next.type = "button";
     next.textContent = "Next";
     next.className = "bst-pag-nav";
     next.disabled = currentPage >= totalPages;
-
     next.addEventListener("click", function () {
       if (currentPage < totalPages) {
         triggerLoadingAndChangeAction(function() { currentPage++; });
@@ -561,7 +486,6 @@
     });
     pagination.appendChild(next);
   }
-
   var loadingTimer = null;
   function triggerLoadingAndChangeAction(callback) {
     if (inlineLoader) inlineLoader.classList.add("active");
@@ -569,7 +493,6 @@
       var tb = document.querySelector(".bst-toolbar");
       if (tb) tb.scrollIntoView({ behavior: "smooth", block: "nearest" });
     } catch (e) {}
-
     if (loadingTimer) clearTimeout(loadingTimer);
     loadingTimer = setTimeout(function() {
       loadingTimer = null;
@@ -584,41 +507,34 @@
       }
     }, 450);
   }
-
   function buildAppUrl() {
     var newUrl = window.location.pathname + "?page=" + (currentPage || 1);
     if (currentSort && currentSort !== "recent") newUrl += "&tab=" + encodeURIComponent(currentSort);
     if (searchQuery) newUrl += "&q=" + encodeURIComponent(searchQuery);
     return newUrl;
   }
-
   function updateURLState() {
     var newUrl = buildAppUrl();
     try { sessionStorage.setItem("bst_current_view_state", JSON.stringify({ page: currentPage, tab: currentSort, q: searchQuery || "" })); } catch (_) {}
     try { window.history.replaceState({ bstApp: true }, "", newUrl); } catch (err) {}
   }
-
   /* ACTIVITY LIST VIEW (Under Activity Tab) */
   function renderActivityList(items) {
     grid.innerHTML = "";
     grid.style.display = "block";
     grid.style.gridTemplateColumns = "none";
-
     var wrap = document.createElement("div");
     wrap.className = "bst-activity-panel";
     wrap.style.cssText = "border:1px solid var(--border);border-radius:14px;padding:14px 12px;background:var(--card-bg);box-shadow:0 4px 14px rgba(0,0,0,0.22);";
-
     var title = document.createElement("h3");
     title.textContent = "Recent Activity";
     title.style.cssText = "margin:0 0 4px;font-size:16px;font-weight:800;color:var(--text);";
     wrap.appendChild(title);
-
     var sub = document.createElement("p");
     sub.id = "activity-history-label";
     sub.textContent = "Activity history: " + items.length + " records";
     sub.style.cssText = "margin:0 0 12px;font-size:12px;color:var(--muted);";
     wrap.appendChild(sub);
-
     var actions = document.createElement("div");
     actions.style.cssText = "display:flex;gap:8px;margin-bottom:12px;width:100%;";
     var markLabel = isActivityMarkMode ? "Confirm Delete" : "Mark";
@@ -628,10 +544,8 @@
       '<button type="button" id="activity-list-mark" style="flex:1;min-width:0;padding:10px 6px;border:none;border-radius:9px;cursor:pointer;font-size:12px;font-weight:800;color:#fff;background:' + markBg + ';">' + markLabel + '</button>' +
       '<button type="button" id="activity-list-alldel" style="flex:1;min-width:0;padding:10px 6px;border:none;border-radius:9px;cursor:pointer;font-size:12px;font-weight:800;color:#fff;background:linear-gradient(120deg,#e53e3e,#c53030);">All Delete</button>';
     wrap.appendChild(actions);
-
     var list = document.createElement("div");
     list.style.cssText = "display:flex;flex-direction:column;gap:8px;max-height:340px;overflow-y:auto;padding-right:4px;overscroll-behavior:contain;";
-
     if (items.length === 0) {
       var empty = document.createElement("div");
       empty.className = "bst-empty";
@@ -644,7 +558,6 @@
         row.className = "bst-activity-row";
         row.dataset.toolUrl = item.url || "";
         row.style.cssText = "display:flex;align-items:flex-start;gap:12px;padding:11px 12px;border-radius:11px;border:1px solid var(--border);background:rgba(0,0,0,0.18);box-shadow:0 2px 8px rgba(0,0,0,0.15);";
-
         if (isActivityMarkMode) {
           var chk = document.createElement("input");
           chk.type = "checkbox";
@@ -657,7 +570,6 @@
           circle.style.cssText = "width:16px;height:16px;border-radius:50%;border:2px solid var(--orange-light);flex-shrink:0;margin-top:4px;display:inline-block;box-shadow:0 0 6px rgba(255,133,0,0.25);";
           row.appendChild(circle);
         }
-
         var info = document.createElement("div");
         info.style.cssText = "min-width:0;flex:1;";
         var timeEl = document.createElement("div");
@@ -672,7 +584,6 @@
         nameEl.addEventListener("click", function() {
           handleToolClick(item, "browse");
         });
-
         var viewsMeta = document.createElement("div");
         viewsMeta.className = "bst-activity-views-row";
         var bViews = Number(item._browseViews || 0);
@@ -680,7 +591,6 @@
         viewsMeta.innerHTML =
           '<span class="bst-activity-badge">browse vews: <strong>' + bViews.toLocaleString() + '</strong></span>' +
           '<span class="bst-activity-badge">apk views: <strong>' + aViews.toLocaleString() + '</strong></span>';
-
         row.addEventListener("click", function() {
           document.querySelectorAll(".bst-activity-row.bst-activity-glow").forEach(function(el) {
             if (el !== row) el.classList.remove("bst-activity-glow");
@@ -691,7 +601,6 @@
             row.classList.remove("bst-activity-glow");
           }, 1500);
         });
-
         info.appendChild(timeEl);
         info.appendChild(nameEl);
         info.appendChild(viewsMeta);
@@ -699,14 +608,11 @@
         list.appendChild(row);
       });
     }
-
     wrap.appendChild(list);
     grid.appendChild(wrap);
-
     var backBtn = document.getElementById("activity-list-back");
     var markBtn = document.getElementById("activity-list-mark");
     var allDelBtn = document.getElementById("activity-list-alldel");
-
     if (backBtn) {
       backBtn.onclick = function() {
         isActivityMarkMode = false;
@@ -754,18 +660,15 @@
       };
     }
   }
-
   function renderPage() {
+    itemsPerPage = getItemsPerPage();
     var filteredItems = getFilteredItems();
     var totalItems = filteredItems.length;
     var totalPages = Math.max(1, Math.ceil(totalItems / itemsPerPage));
-
     if (currentPage > totalPages) currentPage = totalPages;
     if (currentPage < 1) currentPage = 1;
-
     var startIndex = (currentPage - 1) * itemsPerPage;
     var pageItems = filteredItems.slice(startIndex, startIndex + itemsPerPage);
-
     if (currentSort === "activity") {
       resultsInfo.textContent = "Activity history: " + totalItems + " records";
       renderActivityList(filteredItems);
@@ -774,7 +677,6 @@
       if (inlineLoader) inlineLoader.classList.remove("active");
       return;
     }
-
     if (grid) {
       grid.style.display = "";
       grid.style.gridTemplateColumns = "";
@@ -782,7 +684,6 @@
       grid.innerHTML = "";
     }
     if (inlineLoader) inlineLoader.classList.remove("active");
-
     if (pageItems.length === 0) {
       var empty = document.createElement("div");
       empty.className = "bst-empty";
@@ -793,14 +694,12 @@
         grid.appendChild(createCard(item));
       });
     }
-
     var firstItem = totalItems === 0 ? 0 : startIndex + 1;
     var lastItem = Math.min(startIndex + itemsPerPage, totalItems);
     resultsInfo.textContent = "Showing " + firstItem + "–" + lastItem + " of " + totalItems + " tools";
     renderPagination(totalPages);
     if (pageInfo) pageInfo.textContent = "Page " + currentPage + " of " + totalPages;
   }
-
   /* SEARCH & SORT LISTENERS */
   searchInput.addEventListener("focus", function() {
     searchInput.classList.add("bst-search-glow");
@@ -847,7 +746,6 @@
     var searchBox = document.getElementById("bst-search-box");
     if (searchBox && !searchBox.contains(e.target)) closeSearchHistory();
   });
-
   function setSortActive(sortName) {
     [recentBtn, topBtn, rankingBtn, activityBtn].forEach(function(btn) {
       if (btn) btn.classList.remove("active");
@@ -857,7 +755,6 @@
     if (sortName === "ranking" && rankingBtn) rankingBtn.classList.add("active");
     if (sortName === "activity" && activityBtn) activityBtn.classList.add("active");
   }
-
   recentBtn.addEventListener("click", function () {
     if (currentSort === "recent") return;
     isActivityMarkMode = false;
@@ -867,7 +764,6 @@
       currentPage = 1;
     });
   });
-
   topBtn.addEventListener("click", function () {
     if (currentSort === "top") return;
     isActivityMarkMode = false;
@@ -877,7 +773,6 @@
       currentPage = 1;
     });
   });
-
   if (rankingBtn) rankingBtn.addEventListener("click", function () {
     if (currentSort === "ranking") return;
     isActivityMarkMode = false;
@@ -887,7 +782,6 @@
       currentPage = 1;
     });
   });
-
   if (activityBtn) activityBtn.addEventListener("click", function () {
     if (currentSort === "activity") return;
     triggerLoadingAndChangeAction(function() {
@@ -896,67 +790,68 @@
       currentPage = 1;
     });
   });
-
-
   function startApkButtonProgress(btn, item) {
     if (!btn) return;
-    var apkHref = (item && item.apkUrl && String(item.apkUrl).trim() && String(item.apkUrl).trim() !== "#")
-      ? String(item.apkUrl).trim()
-      : "";
+    var apkHref = (item && item.apkUrl && String(item.apkUrl).trim() && String(item.apkUrl).trim() !== "#") ? String(item.apkUrl).trim() : "";
     if (!apkHref) {
       alert("Is tool ka APK link abhi available nahi hai. Jald hi add kiya jayega.");
       return;
     }
-
-    if (btn._bstProgInterval) {
-      clearInterval(btn._bstProgInterval);
-      btn._bstProgInterval = null;
-    }
-
+    if (btn._bstProgInterval) { clearInterval(btn._bstProgInterval); btn._bstProgInterval = null; }
+    if (btn._bstProgRaf) { cancelAnimationFrame(btn._bstProgRaf); btn._bstProgRaf = null; }
     btn.classList.add("bst-apk-progressing");
     btn.style.position = "relative";
     btn.style.overflow = "hidden";
-    btn.innerHTML =
-      '<span class="bst-btn-progress-fill" style="position:absolute;top:0;left:0;bottom:0;width:0%;background:linear-gradient(90deg,#00c853,#00e676);z-index:1;pointer-events:none;transition:width 0.08s linear;"></span>' +
-      '<span class="bst-btn-progress-label" style="position:relative;z-index:2;pointer-events:none;font-size:11px;font-weight:800;color:#ffffff;white-space:nowrap;">0%</span>';
-    var fillEl = btn.querySelector(".bst-btn-progress-fill");
-    var labelEl = btn.querySelector(".bst-btn-progress-label");
-
+    btn.textContent = "";
+    var fillEl = document.createElement("span");
+    fillEl.style.cssText = "position:absolute;top:0;left:0;bottom:0;width:0%;background:linear-gradient(90deg,#00c853,#00e676);z-index:1;pointer-events:none;";
+    var labelEl = document.createElement("span");
+    labelEl.style.cssText = "position:relative;z-index:2;pointer-events:none;font-size:11px;font-weight:800;color:#ffffff;white-space:nowrap;";
+    labelEl.textContent = "0%";
+    btn.appendChild(fillEl);
+    btn.appendChild(labelEl);
     var durationMs = 10000;
     var startTime = Date.now();
     var done = false;
-
     function completeNow() {
       if (done) return;
       done = true;
-      if (btn._bstProgInterval) {
-        clearInterval(btn._bstProgInterval);
-        btn._bstProgInterval = null;
-      }
-      if (fillEl) fillEl.style.width = "100%";
-      if (labelEl) labelEl.textContent = "100%";
-      btn.classList.remove("bst-apk-progressing");
-      btn.innerHTML = "";
-      btn.textContent = "APK";
+      if (btn._bstProgInterval) { clearInterval(btn._bstProgInterval); btn._bstProgInterval = null; }
+      if (btn._bstProgRaf) { cancelAnimationFrame(btn._bstProgRaf); btn._bstProgRaf = null; }
+      fillEl.style.width = "100%";
+      labelEl.textContent = "100%";
       triggerDirectApkDownload(apkHref, item && item.title ? item.title : "app");
+      btn.classList.remove("bst-apk-progressing");
+      btn.textContent = "APK";
     }
-
-    btn._bstProgInterval = setInterval(function() {
+    function tick() {
+      if (done) return;
       var elapsed = Date.now() - startTime;
       var pct = Math.min(100, Math.round((elapsed / durationMs) * 100));
-      if (fillEl) fillEl.style.width = pct + "%";
-      if (labelEl) labelEl.textContent = pct + "%";
-      if (elapsed >= durationMs) {
-        completeNow();
-      }
-    }, 80);
+      fillEl.style.width = pct + "%";
+      labelEl.textContent = pct + "%";
+      if (elapsed >= durationMs) { completeNow(); return; }
+      if (window.requestAnimationFrame) { btn._bstProgRaf = requestAnimationFrame(tick); }
+    }
+    if (window.requestAnimationFrame) { btn._bstProgRaf = requestAnimationFrame(tick); }
+    btn._bstProgInterval = setInterval(function(){
+      if (done) return;
+      var elapsed = Date.now() - startTime;
+      var pct = Math.min(100, Math.round((elapsed / durationMs) * 100));
+      fillEl.style.width = pct + "%";
+      labelEl.textContent = pct + "%";
+      if (elapsed >= durationMs) completeNow();
+    }, 100);
   }
-
+  var _lastPerPage = itemsPerPage;
+  window.addEventListener("resize", function(){
+    var n = getItemsPerPage();
+    if (n !== _lastPerPage) { _lastPerPage = n; itemsPerPage = n; currentPage = 1; renderPage(); }
+  });
   /* INITIAL RENDER */
   updateURLState();
   renderPage();
 })();
-
 /* ENTITY DECODER */
 setTimeout(function(){
   var A=String.fromCharCode(38);
