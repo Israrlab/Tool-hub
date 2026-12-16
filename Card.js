@@ -1,3 +1,4 @@
+
 (function () {
   "use strict";
 
@@ -231,23 +232,29 @@
     if (currentSort === "activity") {
       var activityItems = [];
       historyList.forEach(function(h) {
+        var bCount = typeof h.browseViews === "number" ? h.browseViews : (h.viewsCount || 1);
+        var aCount = typeof h.apkViews === "number" ? h.apkViews : 0;
         var found = originalItems.find(function(it) { return it.url === h.url; });
         if (found) {
           var copy = Object.assign({}, found);
           copy._activityTime = h.time;
-          copy._activityViews = h.viewsCount || 1;
+          copy._activityViews = bCount + aCount;
+          copy._browseViews = bCount;
+          copy._apkViews = aCount;
           activityItems.push(copy);
         } else if (h.title && h.url) {
           activityItems.push({
             title: h.title,
             url: h.url,
-            views: h.viewsCount || 1,
+            views: bCount + aCount,
             active: 0,
             online: 0,
             imgUrl: "",
             apkUrl: "#",
             _activityTime: h.time,
-            _activityViews: h.viewsCount || 1
+            _activityViews: bCount + aCount,
+            _browseViews: bCount,
+            _apkViews: aCount
           });
         }
       });
@@ -282,22 +289,35 @@
     return filtered;
   }
 
-  function handleToolClick(item) {
+  function handleToolClick(item, actionType) {
     var now = new Date();
     var dateStr = now.toLocaleDateString() + " " + now.toLocaleTimeString();
+    var mode = actionType === "apk" ? "apk" : "browse";
 
     var existingIndex = historyList.findIndex(function(h) { return h.url === item.url; });
-    var currentViews = 1;
+    var browseCount = 0;
+    var apkCount = 0;
     if (existingIndex !== -1) {
-      currentViews = (historyList[existingIndex].viewsCount || 1) + 1;
+      var prev = historyList[existingIndex];
+      browseCount = typeof prev.browseViews === "number" ? prev.browseViews : (prev.viewsCount || 0);
+      apkCount = typeof prev.apkViews === "number" ? prev.apkViews : 0;
       historyList.splice(existingIndex, 1);
+    }
+
+    if (mode === "apk") {
+      apkCount += 1;
+    } else {
+      browseCount += 1;
     }
 
     historyList.unshift({
       title: item.title,
       url: item.url,
       time: dateStr,
-      viewsCount: currentViews
+      viewsCount: browseCount + apkCount,
+      browseViews: browseCount,
+      apkViews: apkCount,
+      lastAction: mode
     });
 
     if (historyList.length > 200) historyList.pop();
@@ -305,21 +325,24 @@
   }
 
   function triggerDirectApkDownload(apkHref, title) {
+    if (!apkHref) return;
+    var cleanName = String(title || "IsrarToolZone").replace(/[^a-zA-Z0-9._-]+/g, "_").replace(/^_+|_+$/g, "");
+    var fileName = (cleanName || "IsrarToolZone") + ".apk";
     try {
+      // Same-context anchor download (no target="_blank" so it stays in current browser/view)
       var a = document.createElement("a");
       a.href = apkHref;
-      var cleanName = String(title || "app").replace(/[^a-zA-Z0-9._-]+/g, "_").replace(/^_+|_+$/g, "");
-      if (!/\.apk(\?|$)/i.test(apkHref)) {
-        a.setAttribute("download", (cleanName || "IsrarToolZone") + ".apk");
-      } else {
-        a.setAttribute("download", "");
-      }
-      a.rel = "noopener noreferrer";
+      a.setAttribute("download", fileName);
+      a.style.display = "none";
       document.body.appendChild(a);
       a.click();
-      a.remove();
+      setTimeout(function() {
+        if (a && a.parentNode) a.parentNode.removeChild(a);
+      }, 250);
     } catch (err) {
-      window.location.href = apkHref;
+      try {
+        window.location.href = apkHref;
+      } catch (_) {}
     }
   }
 
@@ -402,31 +425,24 @@
     link.textContent = "Visit " + String.fromCharCode(8599);
 
     link.addEventListener("click", function(e) {
-      handleToolClick(item);
+      handleToolClick(item, "browse");
       if (!siteUrl || siteUrl === "#") {
         e.preventDefault();
         alert("Website link abhi available nahi hai.");
       }
     });
 
-    /* APK BUTTON: Direct APK download using the card's apkUrl (no extra page) */
-    var apkHref = (item.apkUrl && String(item.apkUrl).trim() && String(item.apkUrl).trim() !== "#")
-      ? String(item.apkUrl).trim()
-      : "";
-
-    var apkLink = document.createElement("a");
+    /* APK BUTTON: Runs 10-second progress bar inside the APK button, then triggers download */
+    var apkLink = document.createElement("button");
+    apkLink.type = "button";
     apkLink.className = "bst-apk-btn";
-    apkLink.href = apkHref || "#";
     apkLink.textContent = "APK";
     apkLink.addEventListener("click", function(e) {
       e.preventDefault();
       e.stopPropagation();
-      handleToolClick(item);
-      if (!apkHref) {
-        alert("Is tool ka APK link abhi available nahi hai. Jald hi add kiya jayega.");
-        return;
-      }
-      triggerDirectApkDownload(apkHref, item.title);
+      if (apkLink.classList.contains("bst-apk-progressing")) return;
+      handleToolClick(item, "apk");
+      startApkButtonProgress(apkLink, item);
     });
 
     actionRow.appendChild(link);
@@ -438,8 +454,45 @@
     card.appendChild(imageWrapper);
     card.appendChild(content);
 
+    card.addEventListener("click", function(e) {
+      if (!e.target.closest(".bst-card-action-row")) {
+        handleToolClick(item, "browse");
+      }
+      document.querySelectorAll(".bst-item-container.bst-card-glow").forEach(function(el) {
+        if (el !== card) el.classList.remove("bst-card-glow");
+      });
+      card.classList.add("bst-card-glow");
+      if (card._glowTimer) clearTimeout(card._glowTimer);
+      card._glowTimer = setTimeout(function() {
+        card.classList.remove("bst-card-glow");
+      }, 1400);
+    });
+
     return card;
   }
+
+  /* THEME SYNC HELPER (Auto-matches host tool's active theme CSS variables) */
+  function syncCardThemeVariables() {
+    try {
+      var rootStyle = document.documentElement.style;
+      var sources = [document.documentElement];
+      if (window.parent && window.parent !== window && window.parent.document) {
+        sources.unshift(window.parent.document.documentElement);
+      }
+      var vars = ["--accent", "--accent-light", "--accent-rgb", "--header-bg", "--border", "--card-bg", "--btn-bg", "--panel-bg", "--bg", "--text", "--muted"];
+      vars.forEach(function(v) {
+        for (var i = 0; i < sources.length; i++) {
+          var val = getComputedStyle(sources[i]).getPropertyValue(v).trim();
+          if (val && sources[i] !== document.documentElement) {
+            rootStyle.setProperty(v, val);
+            break;
+          }
+        }
+      });
+    } catch (e) {}
+  }
+  syncCardThemeVariables();
+  window.addEventListener("storage", syncCardThemeVariables);
 
   /* SMART SINGLE-LINE FULL PAGINATION (Prev | 1 2 3 4 5 6 7 | Next - sliding window) */
   function renderPagination(totalPages) {
@@ -615,12 +668,33 @@
         nameEl.target = "_blank";
         nameEl.rel = "noopener noreferrer";
         nameEl.textContent = item.title || "Tool";
-        nameEl.style.cssText = "font-size:13px;font-weight:700;color:var(--orange-light);text-decoration:none;word-break:break-word;";
+        nameEl.style.cssText = "font-size:13px;font-weight:700;color:var(--orange-light);text-decoration:none;word-break:break-word;display:block;";
         nameEl.addEventListener("click", function() {
-          handleToolClick(item);
+          handleToolClick(item, "browse");
         });
+
+        var viewsMeta = document.createElement("div");
+        viewsMeta.className = "bst-activity-views-row";
+        var bViews = Number(item._browseViews || 0);
+        var aViews = Number(item._apkViews || 0);
+        viewsMeta.innerHTML =
+          '<span class="bst-activity-badge">browse vews: <strong>' + bViews.toLocaleString() + '</strong></span>' +
+          '<span class="bst-activity-badge">apk views: <strong>' + aViews.toLocaleString() + '</strong></span>';
+
+        row.addEventListener("click", function() {
+          document.querySelectorAll(".bst-activity-row.bst-activity-glow").forEach(function(el) {
+            if (el !== row) el.classList.remove("bst-activity-glow");
+          });
+          row.classList.add("bst-activity-glow");
+          if (row._glowTimer) clearTimeout(row._glowTimer);
+          row._glowTimer = setTimeout(function() {
+            row.classList.remove("bst-activity-glow");
+          }, 1500);
+        });
+
         info.appendChild(timeEl);
         info.appendChild(nameEl);
+        info.appendChild(viewsMeta);
         row.appendChild(info);
         list.appendChild(row);
       });
@@ -728,8 +802,17 @@
   }
 
   /* SEARCH & SORT LISTENERS */
-  searchInput.addEventListener("focus", openSearchHistory);
-  searchInput.addEventListener("click", openSearchHistory);
+  searchInput.addEventListener("focus", function() {
+    searchInput.classList.add("bst-search-glow");
+    openSearchHistory();
+  });
+  searchInput.addEventListener("blur", function() {
+    searchInput.classList.remove("bst-search-glow");
+  });
+  searchInput.addEventListener("click", function() {
+    searchInput.classList.add("bst-search-glow");
+    openSearchHistory();
+  });
   searchInput.addEventListener("input", function () {
     searchQuery = searchInput.value.trim();
     currentPage = 1;
@@ -814,6 +897,61 @@
     });
   });
 
+
+  function startApkButtonProgress(btn, item) {
+    if (!btn) return;
+    var apkHref = (item && item.apkUrl && String(item.apkUrl).trim() && String(item.apkUrl).trim() !== "#")
+      ? String(item.apkUrl).trim()
+      : "";
+    if (!apkHref) {
+      alert("Is tool ka APK link abhi available nahi hai. Jald hi add kiya jayega.");
+      return;
+    }
+
+    if (btn._bstProgInterval) {
+      clearInterval(btn._bstProgInterval);
+      btn._bstProgInterval = null;
+    }
+
+    btn.classList.add("bst-apk-progressing");
+    btn.style.position = "relative";
+    btn.style.overflow = "hidden";
+    btn.innerHTML =
+      '<span class="bst-btn-progress-fill" style="position:absolute;top:0;left:0;bottom:0;width:0%;background:linear-gradient(90deg,#00c853,#00e676);z-index:1;pointer-events:none;transition:width 0.08s linear;"></span>' +
+      '<span class="bst-btn-progress-label" style="position:relative;z-index:2;pointer-events:none;font-size:11px;font-weight:800;color:#ffffff;white-space:nowrap;">0%</span>';
+    var fillEl = btn.querySelector(".bst-btn-progress-fill");
+    var labelEl = btn.querySelector(".bst-btn-progress-label");
+
+    var durationMs = 10000;
+    var startTime = Date.now();
+    var done = false;
+
+    function completeNow() {
+      if (done) return;
+      done = true;
+      if (btn._bstProgInterval) {
+        clearInterval(btn._bstProgInterval);
+        btn._bstProgInterval = null;
+      }
+      if (fillEl) fillEl.style.width = "100%";
+      if (labelEl) labelEl.textContent = "100%";
+      btn.classList.remove("bst-apk-progressing");
+      btn.innerHTML = "";
+      btn.textContent = "APK";
+      triggerDirectApkDownload(apkHref, item && item.title ? item.title : "app");
+    }
+
+    btn._bstProgInterval = setInterval(function() {
+      var elapsed = Date.now() - startTime;
+      var pct = Math.min(100, Math.round((elapsed / durationMs) * 100));
+      if (fillEl) fillEl.style.width = pct + "%";
+      if (labelEl) labelEl.textContent = pct + "%";
+      if (elapsed >= durationMs) {
+        completeNow();
+      }
+    }, 80);
+  }
+
   /* INITIAL RENDER */
   updateURLState();
   renderPage();
@@ -832,5 +970,4 @@ setTimeout(function(){
     }else{for(var i=0;i<n.childNodes.length;i++){fix(n.childNodes[i]);}}
   }
   fix(document.body);
-  setInterval(function(){fix(document.body);},800);
 },500);
