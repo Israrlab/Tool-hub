@@ -1,4 +1,5 @@
 
+
 (function(){
 "use strict";
 var historyList=JSON.parse(localStorage.getItem("bst_history_list")||"[]");
