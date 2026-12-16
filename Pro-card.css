@@ -1,4 +1,4 @@
-<style>
+
 :root {
   --bg: #090d16;
   --panel-bg: linear-gradient(145deg, #151b2a, #0c111d);
@@ -755,4 +755,3 @@ button.bst-apk-btn:active {
   border: 1px solid rgba(var(--accent-rgb, 233, 90, 0), 0.3);
   color: var(--orange-light);
 }
-</style>
