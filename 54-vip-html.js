@@ -203,9 +203,17 @@
     lineWrapping: true,
     theme: isDarkNow ? "dracula" : "eclipse",
     autoCloseTags: true,
-    matchBrackets: true
+    matchBrackets: true,
+    historyEventDelay: 1,
+    undoDepth: 1000
   });
   window.__htmlViewerEditor = editor;
+  setTimeout(function() {
+    try { editor.refresh(); } catch (e) {}
+  }, 60);
+  window.addEventListener("resize", function() {
+    try { editor.refresh(); } catch (e) {}
+  });
 
   /* SMOOTH AUTO-SCROLL WHEN DRAGGING SELECTION HANDLES FOR COPY */
   (function enableSmoothSelectionScroll() {
@@ -312,8 +320,25 @@
 
   function persistWindows() {
     try {
-      localStorage.setItem("israr_htmlviewer_windows_v1", JSON.stringify(windowsData));
-      if (activeWindowId) localStorage.setItem("israr_htmlviewer_active_win_v1", String(activeWindowId));
+      var serializedWins = JSON.stringify(windowsData);
+      try { localStorage.setItem("israr_htmlviewer_windows_v1", serializedWins); } catch (lsErr) {}
+      try {
+        var prevName = String(window.name || "");
+        var prefix = "__ISRAR_HV_STATE__:";
+        var stateObj = {};
+        if (prevName.indexOf(prefix) === 0) {
+          try { stateObj = JSON.parse(prevName.slice(prefix.length)) || {}; } catch (pErr) {}
+        }
+        stateObj.windows = windowsData;
+        if (activeWindowId) stateObj.activeWin = String(activeWindowId);
+        var namePayload = prefix + JSON.stringify(stateObj);
+        if (namePayload.length < 4500000) {
+          window.name = namePayload;
+        }
+      } catch (wnErr) {}
+      if (activeWindowId) {
+        try { localStorage.setItem("israr_htmlviewer_active_win_v1", String(activeWindowId)); } catch (actErr) {}
+      }
     } catch (e) {}
   }
 
@@ -505,10 +530,151 @@
           '<span class="win-tab-rename" title="Rename Title"><i class="fas fa-pen"><\/i><\/span>' +
           (windowsData.length > 1 ? '<span class="win-tab-close" title="Close Window">&times;<\/span>' : '');
 
-        chip.addEventListener("click", function(e) {
-          if (e.target.closest(".win-tab-close") || e.target.closest(".win-tab-rename")) return;
-          switchToWindow(win.id);
-        });
+        (function bindLongPressDrag(chipEl, winObj, winIdx) {
+          var holdTimer = null;
+          var isDragging = false;
+          var startX = 0, startY = 0;
+          var suppressNextClick = false;
+
+          function clearHold() {
+            if (holdTimer) {
+              clearTimeout(holdTimer);
+              holdTimer = null;
+            }
+          }
+
+          function beginDrag(clientX, clientY) {
+            isDragging = true;
+            suppressNextClick = true;
+            chipEl.style.position = "relative";
+            chipEl.style.zIndex = "999";
+            chipEl.style.boxShadow = "0 6px 18px rgba(255, 133, 0, 0.55)";
+            chipEl.style.transition = "none";
+            chipEl.dataset.dragStartX = String(clientX);
+            chipEl.dataset.dragStartY = String(clientY);
+          }
+
+          function moveDrag(clientX, clientY) {
+            if (!isDragging) return;
+            var dx = clientX - parseFloat(chipEl.dataset.dragStartX || clientX);
+            var dy = clientY - parseFloat(chipEl.dataset.dragStartY || clientY);
+            chipEl.style.transform = "translate3d(" + dx + "px, " + dy + "px, 0) scale(1.04)";
+
+            // Reorder window tab position when dragged horizontally across sibling chips
+            var parentScroll = chipEl.parentElement;
+            if (parentScroll) {
+              var siblings = Array.from(parentScroll.querySelectorAll(".win-tab-chip"));
+              var myRect = chipEl.getBoundingClientRect();
+              var myCenter = myRect.left + myRect.width / 2;
+              for (var s = 0; s < siblings.length; s++) {
+                var sib = siblings[s];
+                if (sib === chipEl) continue;
+                var sibRect = sib.getBoundingClientRect();
+                var sibCenter = sibRect.left + sibRect.width / 2;
+                var sibId = sib.dataset.winId;
+                var curPos = windowsData.findIndex(function(w) { return w.id === winObj.id; });
+                var targetPos = windowsData.findIndex(function(w) { return w.id === sibId; });
+                if (curPos !== -1 && targetPos !== -1 && curPos !== targetPos) {
+                  if ((dx > 0 && myCenter > sibCenter && curPos < targetPos) ||
+                      (dx < 0 && myCenter < sibCenter && curPos > targetPos)) {
+                    var moved = windowsData.splice(curPos, 1)[0];
+                    windowsData.splice(targetPos, 0, moved);
+                    persistWindows();
+                    chipEl.dataset.dragStartX = String(clientX);
+                    chipEl.dataset.dragStartY = String(clientY);
+                    chipEl.style.transform = "translate3d(0px, 0px, 0) scale(1.04)";
+                    renderWindowsUI();
+                    var reChip = document.querySelector('#winTabsScroll .win-tab-chip[data-win-id="' + winObj.id + '"]');
+                    if (reChip) {
+                      reChip.style.position = "relative";
+                      reChip.style.zIndex = "999";
+                      reChip.style.transform = "scale(1.04)";
+                      reChip.style.boxShadow = "0 6px 18px rgba(255, 133, 0, 0.55)";
+                      reChip.dataset.dragStartX = String(clientX);
+                      reChip.dataset.dragStartY = String(clientY);
+                      chipEl = reChip;
+                    }
+                    break;
+                  }
+                }
+              }
+            }
+          }
+
+          function endDrag() {
+            clearHold();
+            if (isDragging) {
+              isDragging = false;
+              chipEl.style.position = "";
+              chipEl.style.zIndex = "";
+              chipEl.style.transform = "";
+              chipEl.style.boxShadow = "";
+              chipEl.style.transition = "";
+              setTimeout(function() { suppressNextClick = false; }, 120);
+            }
+          }
+
+          chipEl.addEventListener("touchstart", function(e) {
+            if (e.target.closest(".win-tab-close") || e.target.closest(".win-tab-rename")) return;
+            if (!e.touches || e.touches.length !== 1) return;
+            startX = e.touches[0].clientX;
+            startY = e.touches[0].clientY;
+            clearHold();
+            holdTimer = setTimeout(function() {
+              beginDrag(startX, startY);
+            }, 380);
+          }, { passive: true });
+
+          chipEl.addEventListener("touchmove", function(e) {
+            if (!e.touches || e.touches.length !== 1) return;
+            var tx = e.touches[0].clientX;
+            var ty = e.touches[0].clientY;
+            if (!isDragging && holdTimer) {
+              if (Math.abs(tx - startX) > 10 || Math.abs(ty - startY) > 10) {
+                clearHold();
+              }
+              return;
+            }
+            if (isDragging) {
+              if (e.cancelable) e.preventDefault();
+              moveDrag(tx, ty);
+            }
+          }, { passive: false });
+
+          chipEl.addEventListener("touchend", endDrag, { passive: true });
+          chipEl.addEventListener("touchcancel", endDrag, { passive: true });
+
+          chipEl.addEventListener("mousedown", function(e) {
+            if (e.button !== 0) return;
+            if (e.target.closest(".win-tab-close") || e.target.closest(".win-tab-rename")) return;
+            startX = e.clientX;
+            startY = e.clientY;
+            clearHold();
+            holdTimer = setTimeout(function() {
+              beginDrag(startX, startY);
+            }, 380);
+          });
+
+          window.addEventListener("mousemove", function(e) {
+            if (isDragging) {
+              moveDrag(e.clientX, e.clientY);
+            } else if (holdTimer && (Math.abs(e.clientX - startX) > 10 || Math.abs(e.clientY - startY) > 10)) {
+              clearHold();
+            }
+          });
+
+          window.addEventListener("mouseup", endDrag);
+
+          chipEl.addEventListener("click", function(e) {
+            if (suppressNextClick) {
+              e.preventDefault();
+              e.stopPropagation();
+              return;
+            }
+            if (e.target.closest(".win-tab-close") || e.target.closest(".win-tab-rename")) return;
+            switchToWindow(win.id);
+          });
+        })(chip, win, idx);
 
         var renBtn = chip.querySelector(".win-tab-rename");
         if (renBtn) {
@@ -832,6 +998,9 @@
 
   function flushActiveWindowNow() {
     try {
+      if (typeof syncSec2EditorsToWin === "function" && activeDrawerSec === "sec2") {
+        syncSec2EditorsToWin();
+      }
       var cw = getActiveWindowObj();
       if (cw && editor) {
         cw.code = editor.getValue();
@@ -1344,37 +1513,138 @@
     renderPreview();
     scheduleAutoHistory();
   });
+  editor.getWrapperElement().addEventListener("keyup", flushActiveWindowNow, { passive: true });
+  editor.getWrapperElement().addEventListener("touchend", flushActiveWindowNow, { passive: true });
 
   var searchMarkers = [];
+  var selectedSearchMarkers = [];
   var activeMarker = null;
+  var selectedMatchIndexes = [];
+  var selectModeEnabled = false;
   var curIdx = -1;
   var total = 0;
   var searchMatchCountEl = document.getElementById("searchMatchCount");
+  var selectedMatchCountEl = document.getElementById("selectedMatchCount");
+  var selectMatchesBtn = document.getElementById("selectMatchesBtn");
+  var boundSearchEditors = [];
+
+  function updateSelectedCount() {
+    var n = selectedMatchIndexes.length;
+    if (selectMatchesBtn) {
+      selectMatchesBtn.textContent = "Select (" + n + ")";
+      selectMatchesBtn.disabled = total === 0;
+      selectMatchesBtn.classList.toggle("active", n > 0);
+      selectMatchesBtn.setAttribute("aria-pressed", n > 0 ? "true" : "false");
+      selectMatchesBtn.title = "Select the currently highlighted search match. Use Next/Previous to move to another match, then press Select again.";
+    }
+  }
+
+  function clearSelectedMarkers() {
+    selectedSearchMarkers.forEach(function(m) { m.clear(); });
+    selectedSearchMarkers = [];
+  }
+
+  function refreshSelectedMarkers() {
+    clearSelectedMarkers();
+    var targetCm = getSearchTargetEditor();
+    if (!targetCm) return;
+    selectedMatchIndexes.forEach(function(index) {
+      var marker = searchMarkers[index];
+      var range = marker && marker.find();
+      if (range) selectedSearchMarkers.push(targetCm.markText(range.from, range.to, { className: "code-selected-match" }));
+    });
+    updateSelectedCount();
+  }
+
+  function handleSearchEditorClick(cm, event) {
+    if (true) return; // Selection is performed with the Select button on the active match.
+    if (event.target && event.target.closest && event.target.closest(".CodeMirror-gutters")) return;
+
+    var clientX = event.clientX;
+    var clientY = event.clientY;
+    if ((clientX == null || clientY == null) && event.changedTouches && event.changedTouches.length) {
+      clientX = event.changedTouches[0].clientX;
+      clientY = event.changedTouches[0].clientY;
+    }
+    if (clientX == null || clientY == null) return;
+
+    var pos;
+    try { pos = cm.coordsChar({ left:clientX, top:clientY }, "window"); } catch (e) { return; }
+    if (!pos) return;
+
+    var hitIndex = -1;
+    for (var i = 0; i < searchMarkers.length; i++) {
+      var range = searchMarkers[i] && searchMarkers[i].find();
+      if (!range) continue;
+
+      // Include the final character position, but avoid selecting a match
+      // when the tap is merely on an adjacent character/blank area.
+      var fromCoords = cm.charCoords(range.from, "window");
+      var lastPos = range.to;
+      if (CodeMirror.cmpPos(range.from, range.to) < 0) {
+        lastPos = CodeMirror.Pos(range.to.line, Math.max(0, range.to.ch - 1));
+      }
+      var toCoords = cm.charCoords(lastPos, "window");
+      var top = Math.min(fromCoords.top, toCoords.top) - 3;
+      var bottom = Math.max(fromCoords.bottom, toCoords.bottom) + 3;
+      var left = Math.min(fromCoords.left, toCoords.left) - 3;
+      var right = Math.max(fromCoords.right, toCoords.right) + 3;
+
+      var insideVisualRange = clientY >= top && clientY <= bottom &&
+        clientX >= left && clientX <= right;
+      var insideTextRange = CodeMirror.cmpPos(pos, range.from) >= 0 &&
+        CodeMirror.cmpPos(pos, range.to) <= 0;
+
+      if (insideVisualRange || insideTextRange) {
+        hitIndex = i;
+        break;
+      }
+    }
+
+    if (hitIndex < 0) return;
+    var selectedAt = selectedMatchIndexes.indexOf(hitIndex);
+    if (selectedAt >= 0) selectedMatchIndexes.splice(selectedAt, 1);
+    else selectedMatchIndexes.push(hitIndex);
+
+    refreshSelectedMarkers();
+    if (event.preventDefault) event.preventDefault();
+    if (event.stopPropagation) event.stopPropagation();
+  }
+
+  function bindSearchSelection(cm) {
+    if (!cm || boundSearchEditors.indexOf(cm) !== -1) return;
+    boundSearchEditors.push(cm);
+    cm.getWrapperElement().addEventListener("click", function(e) { handleSearchEditorClick(cm, e); }, true);
+  }
 
   function getSearchTargetEditor() {
+    var target = editor;
     if (activeDrawerSec === "sec2") {
       if (typeof ensureSec2Editors === "function") ensureSec2Editors();
-      if (activeSec2EditorKey === "css" && cmCss) return cmCss;
-      if (activeSec2EditorKey === "js" && cmJs) return cmJs;
-      if (cmHtml) return cmHtml;
+      if (activeSec2EditorKey === "css" && cmCss) target = cmCss;
+      else if (activeSec2EditorKey === "js" && cmJs) target = cmJs;
+      else if (cmHtml) target = cmHtml;
     }
-    return editor;
+    bindSearchSelection(target);
+    return target;
   }
 
   function clearSearch() {
     searchMarkers.forEach(function(m) { m.clear(); });
+    clearSelectedMarkers();
     if (activeMarker) activeMarker.clear();
     searchMarkers = [];
+    selectedMatchIndexes = [];
+    selectModeEnabled = false;
     activeMarker = null;
     curIdx = -1;
     total = 0;
     if (prevBtn) prevBtn.disabled = true;
     if (nextBtn) nextBtn.disabled = true;
     if (searchInput) searchInput.placeholder = "Search and Highlight...";
-    if (searchMatchCountEl) {
-      searchMatchCountEl.style.display = "none";
-      searchMatchCountEl.textContent = "";
-    }
+    if (searchMatchCountEl) searchMatchCountEl.textContent = "0 matches";
+    if (clearSearchBtn) clearSearchBtn.style.display = "none";
+    updateSelectedCount();
     renderWindowsUI();
   }
 
@@ -1390,19 +1660,20 @@
       searchMarkers.push(targetCm.markText(cur.from(), cur.to(), { className: "CodeMirror-search-match" }));
     }
     total = searchMarkers.length;
-    if (searchMatchCountEl) {
-      searchMatchCountEl.style.display = "inline-block";
-      searchMatchCountEl.textContent = total === 0 ? "0 match" : (total === 1 ? "1 match" : total + " matches");
-    }
+    if (searchMatchCountEl) searchMatchCountEl.textContent = String(total);
+    if (selectMatchesBtn) selectMatchesBtn.disabled = total === 0;
     searchInput.placeholder = total ? (total + " matches found") : "No matches";
     if (total > 0) {
       prevBtn.disabled = false;
       nextBtn.disabled = false;
+      var beforeY = window.scrollY;
       navigate("next");
+      if (window.scrollY !== beforeY) window.scrollTo(0, beforeY);
     } else {
       prevBtn.disabled = true;
       nextBtn.disabled = true;
     }
+    updateSelectedCount();
     renderWindowsUI();
   }
 
@@ -1410,13 +1681,21 @@
     if (total === 0) return;
     var targetCm = getSearchTargetEditor();
     if (!targetCm) return;
+    var savedWinY = window.scrollY;
+    var savedDocTop = document.documentElement.scrollTop;
     if (activeMarker) activeMarker.clear();
     curIdx = dir === "next" ? (curIdx + 1) % total : (curIdx - 1 + total) % total;
     var pos = searchMarkers[curIdx] && searchMarkers[curIdx].find();
     if (pos) {
       activeMarker = targetCm.markText(pos.from, pos.to, { className: "cm-active-match" });
-      targetCm.scrollIntoView(pos, 50);
+      try {
+        var coords = targetCm.charCoords(pos.from, "local");
+        var scroller = targetCm.getScrollerElement();
+        if (scroller && coords) scroller.scrollTop = Math.max(0, coords.top - (scroller.clientHeight / 3));
+      } catch (e) {}
     }
+    if (window.scrollY !== savedWinY) window.scrollTo(0, savedWinY);
+    if (document.documentElement.scrollTop !== savedDocTop) document.documentElement.scrollTop = savedDocTop;
   }
 
   function bindSec2BoxSearchClicks() {
@@ -1716,6 +1995,80 @@
   });
   nextBtn.addEventListener("click", function() { navigate("next"); });
   prevBtn.addEventListener("click", function() { navigate("prev"); });
+
+  var replaceInputEl = document.getElementById("replaceInput");
+  var replaceApplyBtnEl = document.getElementById("replaceApplyBtn");
+
+  if (selectMatchesBtn) {
+    selectMatchesBtn.addEventListener("click", function() {
+      if (!total || curIdx < 0 || curIdx >= searchMarkers.length) return;
+      var currentRange = searchMarkers[curIdx] && searchMarkers[curIdx].find();
+      if (!currentRange) return;
+
+      var selectedAt = selectedMatchIndexes.indexOf(curIdx);
+      if (selectedAt >= 0) selectedMatchIndexes.splice(selectedAt, 1);
+      else selectedMatchIndexes.push(curIdx);
+
+      refreshSelectedMarkers();
+      updateSelectedCount();
+    });
+  }
+
+  function applySearchReplace() {
+    var findStr = (searchInput && searchInput.value) ? searchInput.value.trim() : "";
+    var repStr = (replaceInputEl && typeof replaceInputEl.value === "string") ? replaceInputEl.value : "";
+    var targetCm = getSearchTargetEditor();
+
+    if (!targetCm || !findStr || !total) {
+      if (searchInput) searchInput.focus();
+      return;
+    }
+
+    // If the user selected specific matches, replace only those.
+    // If nothing is selected, preserve the convenient Replace All behavior.
+    var indexesToReplace = selectedMatchIndexes.length
+      ? selectedMatchIndexes.slice()
+      : searchMarkers.map(function(marker, index) { return index; });
+
+    var ranges = [];
+    indexesToReplace.forEach(function(index) {
+      var marker = searchMarkers[index];
+      var range = marker && marker.find();
+      if (range) ranges.push({ from:range.from, to:range.to });
+    });
+
+    if (!ranges.length) return;
+    ranges.sort(function(a, b) { return CodeMirror.cmpPos(b.from, a.from); });
+
+    targetCm.operation(function() {
+      ranges.forEach(function(range) {
+        targetCm.replaceRange(repStr, range.from, range.to, "+input");
+      });
+    });
+
+    if (typeof syncSec2EditorsToWin === "function" && activeDrawerSec === "sec2") {
+      syncSec2EditorsToWin();
+    }
+    if (!isSwitchingWindow && activeDrawerSec !== "sec2") {
+      var curW = getActiveWindowObj();
+      if (curW) {
+        curW.code = targetCm.getValue();
+        persistWindows();
+      }
+    }
+
+    renderPreview();
+    updateSearch();
+    if (replaceApplyBtnEl) {
+      var oldTxt = replaceApplyBtnEl.textContent;
+      replaceApplyBtnEl.textContent = "Done!";
+      setTimeout(function() { replaceApplyBtnEl.textContent = oldTxt; }, 900);
+    }
+  }
+  if (replaceApplyBtnEl) replaceApplyBtnEl.addEventListener("click", applySearchReplace);
+  if (replaceInputEl) replaceInputEl.addEventListener("keydown", function(e) {
+    if (e.key === "Enter") { e.preventDefault(); applySearchReplace(); }
+  });
   fetchBtn.addEventListener("click", handleFetch);
   urlInput.addEventListener("keydown", function(e) { if (e.key === "Enter") handleFetch(); });
 
@@ -1744,25 +2097,204 @@
   }
 
   var lastClearedCode = "";
+  var stepStacksByWin = {};
+  var isApplyingStepUndoRedo = false;
+
+  function ensureWinStepStack(winId) {
+    var key = String(winId || "default");
+    if (!stepStacksByWin[key]) {
+      stepStacksByWin[key] = {
+        past: [],
+        future: [],
+        lastVal: editor.getValue(),
+        lastCur: editor.getCursor()
+      };
+    }
+    return stepStacksByWin[key];
+  }
+
+  function recordEditorStepSnapshot() {
+    if (isApplyingStepUndoRedo || isSwitchingWindow) return;
+    var cw = getActiveWindowObj();
+    var st = ensureWinStepStack(cw ? cw.id : "default");
+    var nowVal = editor.getValue();
+    var nowCur = editor.getCursor();
+    if (nowVal === st.lastVal) {
+      st.lastCur = { line: nowCur.line, ch: nowCur.ch };
+      return;
+    }
+    st.past.push({
+      val: st.lastVal,
+      cur: st.lastCur ? { line: st.lastCur.line, ch: st.lastCur.ch } : { line: 0, ch: 0 }
+    });
+    if (st.past.length > 1000) st.past.shift();
+    st.future = [];
+    st.lastVal = nowVal;
+    st.lastCur = { line: nowCur.line, ch: nowCur.ch };
+  }
+
+  function pinRealCodeMirrorCursor() {
+    try {
+      var doc = editor.getDoc();
+      var cur = doc.getCursor();
+      var wrap = editor.getWrapperElement();
+      if (!wrap) return;
+      var stray = wrap.querySelector("#cmVisibleCaretPin");
+      if (stray && stray.parentNode) stray.parentNode.removeChild(stray);
+
+      var cursorsLayer = wrap.querySelector(".CodeMirror-cursors");
+      var realCursor = cursorsLayer && cursorsLayer.querySelector(".CodeMirror-cursor");
+      if (cursorsLayer) {
+        cursorsLayer.style.display = "block";
+        cursorsLayer.style.visibility = "visible";
+        cursorsLayer.style.opacity = "1";
+      }
+      var coords = editor.charCoords(cur, "local");
+      if (realCursor && coords) {
+        realCursor.style.display = "block";
+        realCursor.style.visibility = "visible";
+        realCursor.style.opacity = "1";
+        realCursor.style.top = coords.top + "px";
+        realCursor.style.left = coords.left + "px";
+        realCursor.style.height = Math.max(14, (coords.bottom - coords.top) || 18) + "px";
+        realCursor.style.borderLeft = "2px solid " + (document.body.classList.contains("light-mode") ? "#0f172a" : "#ffffff");
+      }
+    } catch (e) {}
+  }
+
+  function keepCursorVisibleAfterAction(targetCursor) {
+    try {
+      var doc = editor.getDoc();
+      if (targetCursor && typeof targetCursor.line === "number") {
+        var lineCount = doc.lineCount();
+        var safeLine = Math.max(0, Math.min(lineCount - 1, targetCursor.line));
+        var lineText = doc.getLine(safeLine) || "";
+        var safeCh = Math.max(0, Math.min(lineText.length, targetCursor.ch || 0));
+        doc.setCursor({ line: safeLine, ch: safeCh });
+      }
+      var cur = doc.getCursor();
+      editor.scrollIntoView({ line: cur.line, ch: cur.ch }, 90);
+      editor.refresh();
+      try {
+        var cmTa = editor.getInputField && editor.getInputField();
+        if (cmTa && typeof cmTa.blur === "function") cmTa.blur();
+        if (document.activeElement && typeof document.activeElement.blur === "function") {
+          document.activeElement.blur();
+        }
+      } catch (blurErr) {}
+      pinRealCodeMirrorCursor();
+      setTimeout(pinRealCodeMirrorCursor, 20);
+      setTimeout(pinRealCodeMirrorCursor, 80);
+    } catch (e) {}
+  }
+
+  editor.on("change", function() {
+    recordEditorStepSnapshot();
+  });
+
   var clearBtnEl = document.getElementById("clearBtn");
   if (clearBtnEl) clearBtnEl.addEventListener("click", function() {
-    if (editor.getValue()) lastClearedCode = editor.getValue();
+    var prevVal = editor.getValue();
+    var prevCur = editor.getCursor();
+    if (prevVal) lastClearedCode = prevVal;
+    var cw = getActiveWindowObj();
+    var st = ensureWinStepStack(cw ? cw.id : "default");
+    if (prevVal !== st.lastVal) {
+      st.past.push({ val: st.lastVal, cur: st.lastCur ? { line: st.lastCur.line, ch: st.lastCur.ch } : { line: 0, ch: 0 } });
+      st.future = [];
+    }
+    isApplyingStepUndoRedo = true;
     editor.setValue("");
+    st.lastVal = "";
+    st.lastCur = { line: 0, ch: 0 };
+    isApplyingStepUndoRedo = false;
     updateSearch();
+    keepCursorVisibleAfterAction({ line: 0, ch: 0 });
   });
 
   var undoBtnEl = document.getElementById("undoBtn");
   if (undoBtnEl) undoBtnEl.addEventListener("click", function() {
-    if (lastClearedCode) {
+    var cw = getActiveWindowObj();
+    var st = ensureWinStepStack(cw ? cw.id : "default");
+    var curVal = editor.getValue();
+    var curPos = editor.getCursor();
+
+    if (!st.past.length && lastClearedCode && curVal === "") {
+      st.past.push({ val: "", cur: { line: 0, ch: 0 } });
+      st.lastVal = lastClearedCode;
+      st.lastCur = prevCursorOrEnd(lastClearedCode);
+      isApplyingStepUndoRedo = true;
       editor.setValue(lastClearedCode);
+      isApplyingStepUndoRedo = false;
       lastClearedCode = "";
+      keepCursorVisibleAfterAction(st.lastCur);
       return;
     }
-    editor.undo();
+
+    if (!st.past.length) {
+      editor.undo();
+      keepCursorVisibleAfterAction(editor.getCursor());
+      return;
+    }
+
+    var prevSnap = st.past.pop();
+    st.future.push({
+      val: curVal,
+      cur: curPos ? { line: curPos.line, ch: curPos.ch } : { line: 0, ch: 0 }
+    });
+    if (st.future.length > 1000) st.future.shift();
+
+    isApplyingStepUndoRedo = true;
+    editor.setValue(prevSnap.val);
+    st.lastVal = prevSnap.val;
+    st.lastCur = prevSnap.cur || { line: 0, ch: 0 };
+    if (cw) {
+      cw.code = prevSnap.val;
+      persistWindows();
+    }
+    isApplyingStepUndoRedo = false;
+    renderPreview();
+    keepCursorVisibleAfterAction(st.lastCur);
   });
 
+  function prevCursorOrEnd(str) {
+    var lines = String(str || "").split("\n");
+    var lastL = Math.max(0, lines.length - 1);
+    return { line: lastL, ch: lines[lastL].length };
+  }
+
   var redoBtnEl = document.getElementById("redoBtn");
-  if (redoBtnEl) redoBtnEl.addEventListener("click", function() { editor.redo(); });
+  if (redoBtnEl) redoBtnEl.addEventListener("click", function() {
+    var cw = getActiveWindowObj();
+    var st = ensureWinStepStack(cw ? cw.id : "default");
+    var curVal = editor.getValue();
+    var curPos = editor.getCursor();
+
+    if (!st.future.length) {
+      editor.redo();
+      keepCursorVisibleAfterAction(editor.getCursor());
+      return;
+    }
+
+    var nextSnap = st.future.pop();
+    st.past.push({
+      val: curVal,
+      cur: curPos ? { line: curPos.line, ch: curPos.ch } : { line: 0, ch: 0 }
+    });
+    if (st.past.length > 1000) st.past.shift();
+
+    isApplyingStepUndoRedo = true;
+    editor.setValue(nextSnap.val);
+    st.lastVal = nextSnap.val;
+    st.lastCur = nextSnap.cur || { line: 0, ch: 0 };
+    if (cw) {
+      cw.code = nextSnap.val;
+      persistWindows();
+    }
+    isApplyingStepUndoRedo = false;
+    renderPreview();
+    keepCursorVisibleAfterAction(st.lastCur);
+  });
 
   var copyBtnEl = document.getElementById("copyBtn");
   if (copyBtnEl) copyBtnEl.addEventListener("click", function() {
@@ -1772,7 +2304,7 @@
       if (ok) {
         var o = copyBtnEl.innerHTML;
         copyBtnEl.innerHTML = '<i class="fas fa-check"><\/i> Copied';
-        setTimeout(function() { copyBtnEl.innerHTML = o; }, 2000);
+        setTimeout(function() { copyBtnEl.innerHTML = o; }, 2000); keepCursorVisibleAfterAction(editor.getCursor());
       }
     });
   });
@@ -1781,7 +2313,7 @@
   if (pasteBtnEl) pasteBtnEl.addEventListener("click", function() {
     navigator.clipboard.readText().then(function(t) {
       editor.replaceSelection(t);
-      editor.focus();
+      keepCursorVisibleAfterAction(editor.getCursor());
     }).catch(function() {
       alert("Paste permission not available.");
     });
@@ -1802,7 +2334,7 @@
         }
         var o = cutBtnEl.innerHTML;
         cutBtnEl.innerHTML = '<i class="fas fa-check"><\/i> Cut!';
-        setTimeout(function() { cutBtnEl.innerHTML = o; }, 1600);
+        setTimeout(function() { cutBtnEl.innerHTML = o; }, 1600); keepCursorVisibleAfterAction(editor.getCursor());
       }
     });
   });
@@ -2328,20 +2860,68 @@
   }
 
 
+  function triggerReliableCodeDownload(contentStr, fileName) {
+    var text = String(contentStr || "");
+    if (!text.trim()) {
+      alert("Code box me koi code nahi hai.");
+      return;
+    }
+    var fname = fileName || "code.html";
+    try {
+      var blob = new Blob([text], { type: "text/html;charset=utf-8" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = fname;
+      a.rel = "noopener";
+      a.style.display = "none";
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function() {
+        try { a.remove(); } catch (e) {}
+        try { URL.revokeObjectURL(url); } catch (e) {}
+      }, 2000);
+    } catch (err) {
+      try {
+        var dataUri = "data:text/html;charset=utf-8," + encodeURIComponent(text);
+        var a2 = document.createElement("a");
+        a2.href = dataUri;
+        a2.download = fname;
+        a2.style.display = "none";
+        document.body.appendChild(a2);
+        a2.click();
+        setTimeout(function() { try { a2.remove(); } catch (e) {} }, 1200);
+      } catch (err2) {
+        alert("Download start nahi ho saka.");
+      }
+    }
+  }
+
   var downloadBtnEl = document.getElementById("downloadBtn");
-  if (downloadBtnEl) downloadBtnEl.addEventListener("click", function() {
-    var c = editor.getValue();
-    if (!c.trim()) return;
-    var a = document.createElement("a");
-    var u = URL.createObjectURL(new Blob([c], { type: "text/html;charset=utf-8" }));
-    a.href = u;
-    a.download = "code.html";
-    a.style.display = "none";
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(function() { URL.revokeObjectURL(u); }, 1500);
-  });
+  if (downloadBtnEl) {
+    downloadBtnEl.addEventListener("click", function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      var codeToSave = "";
+      if (typeof activeDrawerSec !== "undefined" && activeDrawerSec === "sec2" && typeof getCombinedSec2Html === "function") {
+        codeToSave = getCombinedSec2Html();
+      } else {
+        var curWin = (typeof getActiveWindowObj === "function") ? getActiveWindowObj() : null;
+        codeToSave = (editor && typeof editor.getValue === "function") ? editor.getValue() : (curWin ? (curWin.code || "") : "");
+      }
+      var baseTitle = "code";
+      try {
+        var activeW = (typeof activeDrawerSec !== "undefined" && activeDrawerSec === "sec2")
+          ? ((typeof getActiveSec2WindowObj === "function") ? getActiveSec2WindowObj() : null)
+          : ((typeof getActiveWindowObj === "function") ? getActiveWindowObj() : null);
+        if (activeW && activeW.title) {
+          baseTitle = String(activeW.title).replace(/[\/:*?"<>|]+/g, "_").trim() || "code";
+        }
+      } catch (ex) {}
+      if (!/\.html?$/i.test(baseTitle)) baseTitle += ".html";
+      triggerReliableCodeDownload(codeToSave, baseTitle);
+    });
+  }
 
   function extractPageTitle(code) {
     try {
@@ -2414,7 +2994,7 @@
     if (history.length > 200) history.pop();
     try { localStorage.setItem("israr_htmlviewer_history_v2", JSON.stringify(history)); } catch (ex) {}
     renderHist();
-    alert("Code successfully saved to history!");
+    alert("Code successfully saved to history!"); keepCursorVisibleAfterAction(editor.getCursor());
     addUserActivity("Save Code", (isSec2 ? "Section 2" : "Section 1") + ": " + cur.substring(0, 30) + "...", "");
   }
   var saveBtnEl = document.getElementById("saveBtn");
@@ -3484,3 +4064,257 @@
     bindSubViews();
   }
 })();
+
+
+
+
+
+
+/* LONG-PRESS / HOLD-TO-PASTE SMOOTH SUPPORT FOR CODEMIRROR EDITOR */
+(function enableSmoothLongPressPaste() {
+  if (window.__smoothLongPressPasteBound) return;
+  window.__smoothLongPressPasteBound = true;
+
+  function attachPasteSupportToCm(cmInstance) {
+    if (!cmInstance || cmInstance.__pasteSmoothReady) return;
+    cmInstance.__pasteSmoothReady = true;
+    var wrapEl = cmInstance.getWrapperElement();
+    if (!wrapEl) return;
+
+    wrapEl.style.webkitUserSelect = "text";
+    wrapEl.style.userSelect = "text";
+    wrapEl.style.webkitTouchCallout = "default";
+
+    var cmTextarea = wrapEl.querySelector("textarea");
+    if (cmTextarea) {
+      cmTextarea.style.webkitUserSelect = "text";
+      cmTextarea.style.userSelect = "text";
+      cmTextarea.style.webkitTouchCallout = "default";
+    }
+
+    // Keep editor focused on long-press / touch hold so mobile Paste popup stays accessible
+    var holdTimer = null;
+    wrapEl.addEventListener("touchstart", function(e) {
+      if (!e.touches || e.touches.length !== 1) return;
+      if (holdTimer) clearTimeout(holdTimer);
+      holdTimer = setTimeout(function() {
+        try {
+          if (!cmInstance.hasFocus()) {
+            cmInstance.focus();
+          }
+        } catch (err) {}
+      }, 280);
+    }, { passive: true });
+
+    ["touchmove", "touchend", "touchcancel"].forEach(function(evName) {
+      wrapEl.addEventListener(evName, function() {
+        if (holdTimer) {
+          clearTimeout(holdTimer);
+          holdTimer = null;
+        }
+      }, { passive: true });
+    });
+
+    // Ensure native paste inserts cleanly at cursor/selection
+    wrapEl.addEventListener("paste", function(e) {
+      try {
+        var clip = (e.clipboardData && e.clipboardData.getData) ? e.clipboardData.getData("text/plain") : "";
+        if (clip && cmInstance) {
+          e.preventDefault();
+          cmInstance.replaceSelection(clip);
+          cmInstance.focus();
+        }
+      } catch (err) {}
+    }, true);
+  }
+
+  function scanAndBind() {
+    var candidates = [window.__htmlViewerEditor, window.__sec2Html, window.__sec2Css, window.__sec2Js];
+    candidates.forEach(function(inst) {
+      if (inst && typeof inst.getWrapperElement === "function") {
+        attachPasteSupportToCm(inst);
+      }
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function() {
+      scanAndBind();
+      setTimeout(scanAndBind, 400);
+      setTimeout(scanAndBind, 1200);
+    });
+  } else {
+    scanAndBind();
+    setTimeout(scanAndBind, 400);
+    setTimeout(scanAndBind, 1200);
+  }
+})();
+
+
+/* DURABLE WINDOW & CODE PERSISTENCE ACROSS REFRESH (LOCALSTORAGE + WINDOW.NAME FALLBACK) */
+(function enableDurableWindowPersistence() {
+  if (window.__durableWinPersistBound) return;
+  window.__durableWinPersistBound = true;
+
+  var WIN_KEY = "israr_htmlviewer_windows_v1";
+  var ACT_KEY = "israr_htmlviewer_active_win_v1";
+  var S2_WIN_KEY = "israr_htmlviewer_sec2_windows_v1";
+  var S2_ACT_KEY = "israr_htmlviewer_sec2_active_win_v1";
+  var NAME_PREFIX = "__ISRAR_HV_STATE__:";
+
+  function readNameState() {
+    try {
+      var raw = String(window.name || "");
+      if (raw.indexOf(NAME_PREFIX) === 0) {
+        return JSON.parse(raw.slice(NAME_PREFIX.length)) || {};
+      }
+    } catch (e) {}
+    return {};
+  }
+
+  function writeNameState(patch) {
+    try {
+      var cur = readNameState();
+      Object.keys(patch).forEach(function(k) { cur[k] = patch[k]; });
+      var serialized = NAME_PREFIX + JSON.stringify(cur);
+      if (serialized.length < 4500000) {
+        window.name = serialized;
+      }
+    } catch (e) {}
+  }
+
+  function safeGetLS(k) {
+    try { return localStorage.getItem(k); } catch (e) { return null; }
+  }
+
+  function safeSetLS(k, v) {
+    try { localStorage.setItem(k, v); } catch (e) {}
+  }
+
+  // Hydrate localStorage from window.name if localStorage is missing or empty
+  try {
+    var ns = readNameState();
+    if (ns.windows && !safeGetLS(WIN_KEY)) {
+      safeSetLS(WIN_KEY, JSON.stringify(ns.windows));
+    }
+    if (ns.activeWin && !safeGetLS(ACT_KEY)) {
+      safeSetLS(ACT_KEY, String(ns.activeWin));
+    }
+    if (ns.sec2Windows && !safeGetLS(S2_WIN_KEY)) {
+      safeSetLS(S2_WIN_KEY, JSON.stringify(ns.sec2Windows));
+    }
+    if (ns.sec2ActiveWin && !safeGetLS(S2_ACT_KEY)) {
+      safeSetLS(S2_ACT_KEY, String(ns.sec2ActiveWin));
+    }
+  } catch (e) {}
+
+  // Periodically snapshot live editor + all windows to both localStorage and window.name
+  setInterval(function() {
+    try {
+      var cm = window.__htmlViewerEditor;
+      var curCode = cm && typeof cm.getValue === "function" ? cm.getValue() : null;
+      var rawWins = safeGetLS(WIN_KEY);
+      var wins = null;
+      if (rawWins) {
+        try { wins = JSON.parse(rawWins); } catch (e) {}
+      }
+      if (!Array.isArray(wins) || !wins.length) {
+        var ns2 = readNameState();
+        if (Array.isArray(ns2.windows) && ns2.windows.length) wins = ns2.windows;
+      }
+      var actId = safeGetLS(ACT_KEY) || readNameState().activeWin || (wins && wins[0] && wins[0].id) || null;
+      if (Array.isArray(wins) && wins.length && typeof curCode === "string") {
+        var idx = wins.findIndex(function(w) { return w && w.id === actId; });
+        if (idx === -1) idx = 0;
+        if (wins[idx] && wins[idx].code !== curCode) {
+          wins[idx].code = curCode;
+        }
+        var winsStr = JSON.stringify(wins);
+        safeSetLS(WIN_KEY, winsStr);
+        if (actId) safeSetLS(ACT_KEY, String(actId));
+        writeNameState({ windows: wins, activeWin: actId });
+      }
+    } catch (e) {}
+  }, 600);
+})();
+
+
+/* OPEN KEYBOARD ONLY WHEN TAPPING INSIDE THE CODE BOX */
+(function enableTapInsideCodeBoxFocus() {
+  if (window.__tapInsideCodeBoxFocusBound) return;
+  window.__tapInsideCodeBoxFocusBound = true;
+
+  function bindContainerTapFocus(selector, getCmFn) {
+    var boxEl = document.querySelector(selector);
+    if (!boxEl) return;
+    boxEl.addEventListener("pointerdown", function() {
+      try {
+        var cm = getCmFn();
+        if (cm && typeof cm.focus === "function") {
+          setTimeout(function() {
+            try { cm.focus(); } catch (e) {}
+          }, 0);
+        }
+      } catch (e) {}
+    }, { passive: true });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function() {
+      bindContainerTapFocus("#smartEditorWrap", function() { return window.__htmlViewerEditor; });
+      bindContainerTapFocus('[data-sec2-box="html"] .sec2-cm-wrap', function() { return window.__sec2Html; });
+      bindContainerTapFocus('[data-sec2-box="css"] .sec2-cm-wrap', function() { return window.__sec2Css; });
+      bindContainerTapFocus('[data-sec2-box="js"] .sec2-cm-wrap', function() { return window.__sec2Js; });
+    });
+  } else {
+    bindContainerTapFocus("#smartEditorWrap", function() { return window.__htmlViewerEditor; });
+    bindContainerTapFocus('[data-sec2-box="html"] .sec2-cm-wrap', function() { return window.__sec2Html; });
+    bindContainerTapFocus('[data-sec2-box="css"] .sec2-cm-wrap', function() { return window.__sec2Css; });
+    bindContainerTapFocus('[data-sec2-box="js"] .sec2-cm-wrap', function() { return window.__sec2Js; });
+  }
+})();
+
+
+/* curser point*/
+(function(){
+  function getEd(){
+    var el=document.querySelector('.CodeMirror');
+    if(el && el.CodeMirror) return el.CodeMirror;
+    if(window.editor && window.editor.focus) return window.editor;
+    if(window.cm && window.cm.focus) return window.cm;
+    return null;
+  }
+  function doAct(type){
+    var ed=getEd(); if(!ed) return;
+    if(type==='undo') ed.undo(); else ed.redo();
+    ed.focus();
+    try{ ed.setCursor(ed.getCursor()); ed.scrollIntoView(ed.getCursor(),20); }catch(e){}
+    // mobile keyboard wapas lane ke liye
+    setTimeout(function(){ ed.focus(); },80);
+  }
+  function isBtn(el){
+    if(!el) return null;
+    var t=(el.innerText||'')+' '+(el.id||'')+' '+(el.className||'');
+    if(/undo/i.test(t)) return 'undo';
+    if(/redo/i.test(t)) return 'redo';
+    return null;
+  }
+  // touch + mouse dono pakdo, click ka wait mat karo
+  ['touchstart','mousedown'].forEach(function(ev){
+    document.addEventListener(ev,function(e){
+      var btn=e.target.closest('button, a, div, span, li');
+      var type=isBtn(btn);
+      if(type){
+        e.preventDefault();
+        e.stopPropagation();
+        doAct(type);
+      }
+    },{passive:false, capture:true});
+  });
+})();
+
+  (function() {
+    var s = document.createElement('style');
+    s.innerHTML = '::selection{background:#ff8500 !important;color:#fff !important} .CodeMirror-selected{background:#ff8500 !important;opacity:1 !important} .CodeMirror-selectedtext{color:#fff !important}';
+    document.head.appendChild(s);
+  })();
