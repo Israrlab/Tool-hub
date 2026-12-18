@@ -4275,41 +4275,35 @@
 })();
 
 
-/* curser point*/
+/* curser point - scoped strictly to Undo/Redo buttons */
 (function(){
   function getEd(){
+    if(window.__htmlViewerEditor && typeof window.__htmlViewerEditor.focus === 'function') return window.__htmlViewerEditor;
     var el=document.querySelector('.CodeMirror');
     if(el && el.CodeMirror) return el.CodeMirror;
-    if(window.editor && window.editor.focus) return window.editor;
-    if(window.cm && window.cm.focus) return window.cm;
     return null;
   }
-  function doAct(type){
-    var ed=getEd(); if(!ed) return;
-    if(type==='undo') ed.undo(); else ed.redo();
-    ed.focus();
-    try{ ed.setCursor(ed.getCursor()); ed.scrollIntoView(ed.getCursor(),20); }catch(e){}
-    // mobile keyboard wapas lane ke liye
-    setTimeout(function(){ ed.focus(); },80);
-  }
-  function isBtn(el){
-    if(!el) return null;
-    var t=(el.innerText||'')+' '+(el.id||'')+' '+(el.className||'');
-    if(/undo/i.test(t)) return 'undo';
-    if(/redo/i.test(t)) return 'redo';
+  function isUndoRedoBtn(target){
+    if(!target || !target.closest) return null;
+    if(target.closest('#undoBtn')) return 'undo';
+    if(target.closest('#redoBtn')) return 'redo';
     return null;
   }
-  // touch + mouse dono pakdo, click ka wait mat karo
   ['touchstart','mousedown'].forEach(function(ev){
     document.addEventListener(ev,function(e){
-      var btn=e.target.closest('button, a, div, span, li');
-      var type=isBtn(btn);
-      if(type){
-        e.preventDefault();
-        e.stopPropagation();
-        doAct(type);
-      }
-    },{passive:false, capture:true});
+      var type = isUndoRedoBtn(e.target);
+      if(!type) return;
+      var ed = getEd();
+      if(!ed) return;
+      // Let the main #undoBtn/#redoBtn snapshot handler run cleanly without wiping code
+      setTimeout(function(){
+        try{
+          ed.focus();
+          ed.setCursor(ed.getCursor());
+          ed.scrollIntoView(ed.getCursor(), 20);
+        }catch(err){}
+      }, 40);
+    },{passive:true, capture:false});
   });
 })();
 
